@@ -129,13 +129,29 @@
            white-space: nowrap;
            touch-action: manipulation;
        }
-       #cue-button{
-           background:#007bff;
-           padding: 14px 40px;
-           font-size: 1.5em;
+       .question-controls {
+           display: flex;
+           flex-wrap: wrap;
+           justify-content: center;
+           align-items: center;
+           gap: 12px;
            margin: 10px 0;
        }
+       #cue-button{
+           background:#007bff;
+           padding: 14px 36px;
+           font-size: 1.45em;
+           margin: 0;
+       }
        #cue-button:hover{background:#0056b3}
+
+       #retry-mic-button{
+           background:#6c757d;
+           padding: 14px 22px;
+           font-size: 1.2em;
+           margin: 0;
+       }
+       #retry-mic-button:hover{background:#545b62}
 
        #perm-button{
            background:#ff9800;
@@ -402,7 +418,10 @@
        <h1>命名練習：水果</h1>
        <div id="status-badge" class="status-idle">準備中...</div>
        <img id="item-image" src="" alt="目標物品圖片" style="display:none">
-       <button id="cue-button" class="btn-base" style="display:none">提示</button>
+       <div class="question-controls" id="question-controls" style="display:none">
+           <button id="cue-button" class="btn-base">提示</button>
+           <button id="retry-mic-button" class="btn-base" title="收唔到音時重開麥克風">🎤 重開收音</button>
+       </div>
        <div id="message">開啟麥克風及聲音權限</div>
        
        <div id="summary-container">
@@ -492,7 +511,9 @@
        const messageElement = document.getElementById('message');
        const progressBarElement = document.getElementById('progress-bar');
        const progressTextElement = document.getElementById('progress-text');
+       const questionControls = document.getElementById('question-controls');
        const cueButton = document.getElementById('cue-button');
+       const retryMicButton = document.getElementById('retry-mic-button');
        const permButton = document.getElementById('perm-button');
        const startButton = document.getElementById('start-button');
        const reviewWrongButton = document.getElementById('review-wrong-button');
@@ -643,15 +664,25 @@
            }
        });
 
+       /* 跨瀏覽器／跨裝置粵語聲線自動配對（兼容 zh-HK / yue-HK / zh-TW） */
        function loadBestCantoneseVoice() {
            if (!synth) return;
            try {
-               const hkVoices = synth.getVoices().filter(v => v.lang.toLowerCase().includes('zh-hk') || v.lang.toLowerCase().includes('yue'));
+               const voices = synth.getVoices() || [];
+               const hkVoices = voices.filter(v => {
+                   const lang = (v.lang || '').toLowerCase();
+                   return lang.includes('zh-hk') || lang.includes('yue');
+               });
                if (hkVoices.length > 0) {
                    preferredVoice =
                        hkVoices.find(v => /enhanced|premium|natural/i.test(v.name)) ||
                        hkVoices.find(v => /sinji/i.test(v.name)) ||
                        hkVoices[0];
+                   return;
+               }
+               const twVoices = voices.filter(v => (v.lang || '').toLowerCase().includes('zh-tw'));
+               if (twVoices.length > 0) {
+                   preferredVoice = twVoices[0];
                }
            } catch (e) {}
        }
@@ -664,8 +695,9 @@
            if (!synth) return;
            try {
                loadBestCantoneseVoice();
+               if (synth.paused) synth.resume();
                const silentUtt = new SpeechSynthesisUtterance(' ');
-               silentUtt.lang = 'zh-HK';
+               silentUtt.lang = preferredVoice?.lang || 'zh-HK';
                if (preferredVoice) silentUtt.voice = preferredVoice;
                silentUtt.volume = 0;
                synth.speak(silentUtt);
@@ -798,6 +830,10 @@
                }
            };
 
+           recognition.onerror = () => {
+               if (!isWaitingForAnswer || correctAnswered) return;
+           };
+
            recognition.onend = () => {
                if(isWaitingForAnswer && !correctAnswered){
                    clearTimeout(listenDelayTimer);
@@ -809,14 +845,14 @@
                                if (!isSpeakingNow) setVisualStatus('listening');
                            } catch(err) {}
                        }
-                   }, 300);
+                   }, 320);
                }
            };
        }
 
        function createNaturalUtterance(txt, rate = 0.92, pitch = 1.08) {
            const u = new SpeechSynthesisUtterance(txt);
-           u.lang = 'zh-HK';
+           u.lang = preferredVoice?.lang || 'zh-HK';
            if (preferredVoice) u.voice = preferredVoice;
            u.rate = rate;
            u.pitch = pitch;
@@ -834,6 +870,7 @@
                return;
            }
            try {
+               if(synth.paused) synth.resume();
                if(synth.speaking || synth.pending) synth.cancel();
            } catch (e) {}
 
@@ -867,7 +904,9 @@
                             if(!finished && currentToken === speakCancelToken) synth.speak(b);
                         }, 220);
                     };
+                    a.onerror = done;
                     b.onend = done;
+                    b.onerror = done;
                     synth.speak(a);
                     return;
                }
@@ -892,6 +931,7 @@
                        idx++;
                        setTimeout(speakNextSegment, 220);
                    };
+                   u.onerror = done;
                    synth.speak(u);
                }
 
@@ -907,6 +947,7 @@
            if(displayIndex === activeQuestions.length) progressBarElement.style.backgroundColor = '#28a745';
        }
 
+       /* 每題／每次輪到答題時重新建立並啟動辨識實例，避免長開錄音中斷或第二題收唔到 */
        function beginImmediateListening() {
            if (correctAnswered) return;
            clearTimeout(listenDelayTimer);
@@ -947,7 +988,7 @@
                 try{ recognition?.abort(); }catch(e){}
                 try{ if(synth && synth.speaking) synth.cancel(); }catch(e){}
                 isSpeakingNow = false;
-                cueButton.style.display = 'none';
+                questionControls.style.display = 'none';
 
                 const spokenWord = (q.word === "士多啤梨" && matchedAlias === "草莓") ? "草莓" : q.word;
 
@@ -1018,7 +1059,7 @@
                beginImmediateListening();
                speak("", () => startAnswerTimer(ANSWER_TIME_LIMIT_MS), true);
            } else {
-               cueButton.style.display = 'none';
+               questionControls.style.display = 'none';
                handleFinalAnswer(q.word);
            }
        }
@@ -1050,7 +1091,7 @@
            const q = activeQuestions[i];
            imageElement.src = q.image;
            imageElement.style.display = 'block';
-           cueButton.style.display = 'block';
+           questionControls.style.display = 'flex';
            messageElement.textContent = "";
 
            beginImmediateListening();
@@ -1306,7 +1347,7 @@
 
        function handleCompletion(){
            imageElement.style.display = 'none';
-           cueButton.style.display = 'none';
+           questionControls.style.display = 'none';
            setVisualStatus('hidden');
            releaseWakeLock();
 
@@ -1361,6 +1402,13 @@
                .filter(item => item.status !== 'independent')
                .map(item => item.question);
            if (wrongQuestions.length > 0) startPracticeSession(wrongQuestions);
+       });
+
+       retryMicButton.addEventListener('click', () => {
+           if (correctAnswered || isSpeakingNow) return;
+           cleanResetRecognitionForHandoff();
+           startAnswerTimer(isRepeatStage ? REPEAT_TIME_LIMIT_MS : ANSWER_TIME_LIMIT_MS);
+           beginImmediateListening();
        });
 
        cueButton.addEventListener('click', () => {
