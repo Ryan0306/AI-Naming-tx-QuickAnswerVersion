@@ -495,6 +495,7 @@
        let listenDelayTimer = null;
        let speakFallbackTimer = null;
        let handoffTimer = null;
+       let questionStartTimer = null;
        let correctAnswered = false;
        let isWaitingForAnswer = false;
        let isRepeatStage = false;
@@ -800,6 +801,7 @@
                    recognition.onerror = null;
                    recognition.abort();
                }catch(e){}
+               recognition = null;
            }
            recognition = new SpeechRec();
            recognition.lang = 'zh-HK';
@@ -845,7 +847,7 @@
                                if (!isSpeakingNow) setVisualStatus('listening');
                            } catch(err) {}
                        }
-                   }, 320);
+                   }, 350);
                }
            };
        }
@@ -876,7 +878,7 @@
 
            isSpeakingNow = true;
            if (!allowBargeIn) {
-               try{ recognition?.abort(); }catch(e){}
+               cleanResetRecognitionForHandoff();
            }
            setVisualStatus('speaking');
 
@@ -947,7 +949,7 @@
            if(displayIndex === activeQuestions.length) progressBarElement.style.backgroundColor = '#28a745';
        }
 
-       /* 每題／每次輪到答題時重新建立並啟動辨識實例，避免長開錄音中斷或第二題收唔到 */
+       /* 每題／每次輪到答題時重新建立並啟動辨識實例，避免殘留或第二題冇開錄音 */
        function beginImmediateListening() {
            if (correctAnswered) return;
            clearTimeout(listenDelayTimer);
@@ -968,8 +970,7 @@
 
            timer = setTimeout(() => {
                if(correctAnswered || !isWaitingForAnswer) return;
-               isWaitingForAnswer = false;
-               try{ recognition?.abort(); }catch(e){}
+               cleanResetRecognitionForHandoff();
                setVisualStatus('idle');
 
                if (isRepeatStage) handleRepeatTimeout();
@@ -985,7 +986,7 @@
            if(matchedAlias){
                 correctAnswered = true;
                 speakCancelToken++;
-                try{ recognition?.abort(); }catch(e){}
+                cleanResetRecognitionForHandoff();
                 try{ if(synth && synth.speaking) synth.cancel(); }catch(e){}
                 isSpeakingNow = false;
                 questionControls.style.display = 'none';
@@ -994,15 +995,15 @@
 
                 if (isRepeatStage) {
                     recordResult(q, 'repeat_success', spokenWord);
-                    setTimeout(() => handleRepeatCorrect(spokenWord), 100);
+                    setTimeout(() => handleRepeatCorrect(spokenWord), 120);
                 } else {
                     recordResult(q, currentCueLevel === 0 ? 'independent' : 'cued', spokenWord);
-                    setTimeout(() => handleCorrectAnswer(spokenWord), 100);
+                    setTimeout(() => handleCorrectAnswer(spokenWord), 120);
                 }
            }else{
-                try{ recognition?.abort(); }catch(e){}
+                cleanResetRecognitionForHandoff();
                 if(elapsed < 1200){
-                    isWaitingForAnswer = true;
+                    beginImmediateListening();
                     startAnswerTimer(isRepeatStage ? REPEAT_TIME_LIMIT_MS : ANSWER_TIME_LIMIT_MS);
                     return;
                 }
@@ -1049,15 +1050,23 @@
        function moveToNextCue(){
            clearTimeout(timer);
            clearTimeout(listenDelayTimer);
-           isWaitingForAnswer = false;
+           clearTimeout(questionStartTimer);
+           cleanResetRecognitionForHandoff();
 
            if(correctAnswered) return;
            currentCueLevel++;
            const q = activeQuestions[currentQuestionIndex];
            messageElement.textContent = "";
            if(currentCueLevel === 1) {
-               beginImmediateListening();
-               speak("", () => startAnswerTimer(ANSWER_TIME_LIMIT_MS), true);
+               speak("", () => {
+                   beginImmediateListening();
+                   startAnswerTimer(ANSWER_TIME_LIMIT_MS);
+               }, false);
+               setTimeout(() => {
+                   if (!correctAnswered && !isWaitingForAnswer) {
+                       beginImmediateListening();
+                   }
+               }, 220);
            } else {
                questionControls.style.display = 'none';
                handleFinalAnswer(q.word);
@@ -1067,17 +1076,26 @@
        function handleFinalAnswer(w){
            clearTimeout(timer);
            clearTimeout(listenDelayTimer);
-           isWaitingForAnswer = false;
+           clearTimeout(questionStartTimer);
+           cleanResetRecognitionForHandoff();
            isRepeatStage = true;
            messageElement.textContent = w;
-           beginImmediateListening();
-           speak(`呢個係${w}，你試下讀一次，${w}`, () => startAnswerTimer(REPEAT_TIME_LIMIT_MS), true);
+           speak(`呢個係${w}，你試下讀一次，${w}`, () => {
+               beginImmediateListening();
+               startAnswerTimer(REPEAT_TIME_LIMIT_MS);
+           }, false);
+           setTimeout(() => {
+               if (!correctAnswered && isRepeatStage && !isWaitingForAnswer) {
+                   beginImmediateListening();
+               }
+           }, 250);
        }
 
        function moveToNextQuestion(){
            clearTimeout(timer);
            clearTimeout(listenDelayTimer);
-           isWaitingForAnswer = false;
+           clearTimeout(questionStartTimer);
+           cleanResetRecognitionForHandoff();
            isRepeatStage = false;
            currentQuestionIndex++;
            currentCueLevel = 0;
@@ -1094,8 +1112,18 @@
            questionControls.style.display = 'flex';
            messageElement.textContent = "";
 
-           beginImmediateListening();
-           speak("呢個咩嚟架？", () => startAnswerTimer(ANSWER_TIME_LIMIT_MS), true);
+           /* 先讓語音發問起步，少少錯開開咪，減低第一題延遲同搶通道 */
+           speak("呢個咩嚟架？", () => {
+               beginImmediateListening();
+               startAnswerTimer(ANSWER_TIME_LIMIT_MS);
+           }, false);
+
+           clearTimeout(questionStartTimer);
+           questionStartTimer = setTimeout(() => {
+               if (!correctAnswered && !isWaitingForAnswer && currentQuestionIndex === i) {
+                   beginImmediateListening();
+               }
+           }, 350);
        }
 
        /* ================= 治療師記錄頁邏輯（自動即日清除 + 逐筆刪除） ================= */
@@ -1346,6 +1374,7 @@
        }
 
        function handleCompletion(){
+           clearTimeout(questionStartTimer);
            imageElement.style.display = 'none';
            questionControls.style.display = 'none';
            setVisualStatus('hidden');
@@ -1369,6 +1398,7 @@
        function startPracticeSession(questionList) {
            if(!checkRecognitionSupport()) return;
            clearTimeout(handoffTimer);
+           clearTimeout(questionStartTimer);
            cleanResetRecognitionForHandoff();
            stopFireworksCelebration();
            unlockSpeechSynthesis();
@@ -1407,20 +1437,20 @@
        retryMicButton.addEventListener('click', () => {
            if (correctAnswered || isSpeakingNow) return;
            cleanResetRecognitionForHandoff();
-           startAnswerTimer(isRepeatStage ? REPEAT_TIME_LIMIT_MS : ANSWER_TIME_LIMIT_MS);
            beginImmediateListening();
+           startAnswerTimer(isRepeatStage ? REPEAT_TIME_LIMIT_MS : ANSWER_TIME_LIMIT_MS);
        });
 
        cueButton.addEventListener('click', () => {
            if(correctAnswered || cueLock || isRepeatStage) return;
            cueLock = true;
            setTimeout(() => { cueLock = false; }, 800);
-           isWaitingForAnswer = false;
            clearTimeout(timer);
            clearTimeout(listenDelayTimer);
            clearTimeout(speakFallbackTimer);
+           clearTimeout(questionStartTimer);
            speakCancelToken++;
-           try{ recognition?.abort(); }catch(e){}
+           cleanResetRecognitionForHandoff();
            try{ if(synth && synth.speaking) synth.cancel(); }catch(e){}
            isSpeakingNow = false;
            setVisualStatus('idle');
