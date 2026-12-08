@@ -480,7 +480,7 @@
                <button id="close-therapist-btn" class="btn-close-panel">✕ 關閉</button>
            </div>
            <div class="therapist-mode-box">
-               <span class="therapist-mode-label">收音模式設定：</span>
+               <span class="therapist-mode-label">搶答功能：</span>
                <button id="mode-toggle-btn" type="button" class="btn-base is-off" aria-pressed="false">已關閉</button>
            </div>
            <div id="current-session-fields">
@@ -790,21 +790,26 @@
 
        permButton.addEventListener('click', async () => {
            if (!checkRecognitionSupport()) return;
+           clearTimeout(handoffTimer);
            unlockSpeechSynthesis();
+
+           if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+               permButton.disabled = false;
+               permButton.textContent = "🎤 重新開啟麥克風權限";
+               messageElement.textContent = "⚠️ 瀏覽器未能存取麥克風，請允許麥克風權限或檢查網址是否 HTTPS";
+               return;
+           }
 
            permButton.disabled = true;
            permButton.textContent = "正在開啟權限...";
 
            let stream = null;
            try {
-               if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                   stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-               }
+               stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                releaseMediaStream(stream);
                stream = null;
                cleanResetRecognitionForHandoff();
 
-               clearTimeout(handoffTimer);
                handoffTimer = setTimeout(() => {
                    permButton.style.display = 'none';
                    startButton.style.display = 'block';
