@@ -1718,37 +1718,12 @@
            choiceOptionsContainer.innerHTML = '';
        }
 
-       function renderChoiceOptions(questionObj) {
-           choiceOptionsContainer.innerHTML = '';
+       function getChoicePair(questionObj) {
            const distractors = questionObj.choice_distractors || ['橙'];
            const randomDistractor = distractors[Math.floor(Math.random() * distractors.length)];
            const options = [questionObj.word, randomDistractor];
            shuffleArray(options);
-
-           options.forEach(opt => {
-               const btn = document.createElement('button');
-               btn.type = 'button';
-               btn.className = 'choice-option-btn';
-               btn.textContent = opt;
-               btn.addEventListener('click', () => {
-                   if (correctAnswered || !isWaitingForAnswer) return;
-                   isWaitingForAnswer = false;
-                   clearTimeout(timer);
-                   clearTimeout(listenDelayTimer);
-                   try { recognition?.abort(); } catch (e) {}
-
-                   if (opt === questionObj.word) {
-                       checkAnswer(opt);
-                   } else {
-                       hideChoiceOptions();
-                       cueButton.style.display = 'none';
-                       speak('唔係呢個呀，我哋一齊睇下', () => handleFinalAnswer(questionObj.word), false);
-                   }
-               });
-               choiceOptionsContainer.appendChild(btn);
-           });
-
-           choiceOptionsContainer.style.display = 'flex';
+           hideChoiceOptions();
            return options;
        }
 
@@ -1912,7 +1887,7 @@
                    beginImmediateListening();
                    speak(q.semantic_cue, () => startAnswerTimer(appSettings.answerSec * 1000), true);
                } else if (nextCue === 'choice') {
-                   const opts = renderChoiceOptions(q);
+                   const opts = getChoicePair(q);
                    messageElement.textContent = `係「${opts[0]}」定係「${opts[1]}」？`;
                    beginImmediateListening();
                    speak(`呢個係${opts[0]}，定係${opts[1]}呀？`, () => startAnswerTimer(appSettings.answerSec * 1000), true);
@@ -2125,20 +2100,43 @@
                alert(`請最少揀選 1 題${bank.label}項目。`);
                return;
            }
+           stopFireworksCelebration();
+           releaseWakeLock();
+           try { recognition?.abort(); } catch (e) {}
+           try { if (synth && (synth.speaking || synth.pending)) synth.cancel(); } catch (e) {}
+
            const chosenSet = getConfiguredQuestionSet();
            activeQuestions = chosenSet;
            currentQuestionIndex = 0;
+           currentCueLevel = 0;
+           currentCueType = null;
+           usedCueTypes = [];
+           correctAnswered = false;
+           isWaitingForAnswer = false;
+           isRepeatStage = false;
+           resultsRecord = [];
+
+           imageElement.style.display = 'none';
+           cueButton.style.display = 'none';
+           hideChoiceOptions();
+           hideManualSpeechFallback();
+           setVisualStatus('hidden');
+           progressBarElement.style.backgroundColor = '#ffc107';
            updateProgress();
+
            therapistPanel.style.display = 'none';
            summaryContainer.style.display = 'none';
+           reviewWrongButton.style.display = 'none';
+           therapistToggleBtn.style.display = 'none';
+           startButton.style.display = 'none';
 
-           if (permButton.style.display !== 'none') {
-               permButton.style.display = 'block';
-               startButton.style.display = 'none';
-               messageElement.textContent = `已套用「${bank.label}」設定（共 ${chosenSet.length} 題），請先按「開啟麥克風及聲音權限」`;
-               return;
+           permButton.disabled = false;
+           permButton.textContent = "🎤 開啟麥克風及聲音權限";
+           permButton.style.display = 'block';
+           if (!isPatientMode) {
+               quickRecordsBtn.style.display = 'block';
            }
-           startPracticeSession(chosenSet);
+           messageElement.textContent = `已套用「${bank.label}」設定（共 ${chosenSet.length} 題）— 開啟麥克風及聲音權限`;
        });
        /* ======================================================================== */
 
