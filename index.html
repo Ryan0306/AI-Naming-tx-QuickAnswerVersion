@@ -475,6 +475,7 @@
        let timer = null;
        let listenDelayTimer = null;
        let speakFallbackTimer = null;
+       let handoffTimer = null;
        let correctAnswered = false;
        let isWaitingForAnswer = false;
        let isRepeatStage = false;
@@ -671,6 +672,30 @@
            } catch (e) {}
        }
 
+       function releaseMediaStream(stream) {
+           if (!stream) return;
+           try {
+               stream.getTracks().forEach(track => {
+                   try { track.stop(); } catch (e) {}
+               });
+           } catch (e) {}
+       }
+
+       function cleanResetRecognitionForHandoff() {
+           isWaitingForAnswer = false;
+           clearTimeout(timer);
+           clearTimeout(listenDelayTimer);
+           if (recognition) {
+               try {
+                   recognition.onresult = null;
+                   recognition.onend = null;
+                   recognition.onerror = null;
+                   recognition.abort();
+               } catch (e) {}
+               recognition = null;
+           }
+       }
+
        function checkRecognitionSupport(){
            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
            if(!SpeechRec){
@@ -689,15 +714,23 @@
            permButton.disabled = true;
            permButton.textContent = "正在開啟權限...";
 
+           let stream = null;
            try {
                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                   stream.getTracks().forEach(track => track.stop());
+                   stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                }
-               permButton.style.display = 'none';
-               startButton.style.display = 'block';
-               messageElement.textContent = "✅ 已準備好，請按「開始練習」";
+               releaseMediaStream(stream);
+               stream = null;
+               cleanResetRecognitionForHandoff();
+
+               clearTimeout(handoffTimer);
+               handoffTimer = setTimeout(() => {
+                   permButton.style.display = 'none';
+                   startButton.style.display = 'block';
+                   messageElement.textContent = "✅ 已準備好，請按「開始練習」";
+               }, 350);
            } catch (err) {
+               releaseMediaStream(stream);
                permButton.disabled = false;
                permButton.textContent = "🎤 重新開啟麥克風權限";
                messageElement.textContent = "⚠️ 未能開啟麥克風，請允許使用麥克風或檢查網址是否 HTTPS";
@@ -732,6 +765,7 @@
                try{
                    recognition.onresult = null;
                    recognition.onend = null;
+                   recognition.onerror = null;
                    recognition.abort();
                }catch(e){}
            }
@@ -1293,6 +1327,8 @@
 
        function startPracticeSession(questionList) {
            if(!checkRecognitionSupport()) return;
+           clearTimeout(handoffTimer);
+           cleanResetRecognitionForHandoff();
            stopFireworksCelebration();
            unlockSpeechSynthesis();
            requestWakeLock();
@@ -1310,7 +1346,12 @@
            currentQuestionIndex = -1;
            progressBarElement.style.backgroundColor = '#ffc107';
            updateProgress();
-           moveToNextQuestion();
+
+           setVisualStatus('idle');
+           messageElement.textContent = "正在準備練習...";
+           handoffTimer = setTimeout(() => {
+               moveToNextQuestion();
+           }, 250);
        }
 
        startButton.addEventListener('click', () => startPracticeSession(allQuestions));
