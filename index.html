@@ -762,19 +762,50 @@
            } catch (e) {}
        }
 
+       let isRecognitionStarting = false;
+       let isRecognitionActive = false;
+
+       function showRecognitionErrorHint(label, err) {
+           const detail = err ? (err.name || err.message || String(err)) : '未知原因';
+           const friendlyMap = {
+               'NotAllowedError': '麥克風權限被拒絕，請到瀏覽器／系統設定允許麥克風',
+               'ServiceNotAllowedError': '語音辨識服務未獲允許，請檢查系統聽寫／語音設定',
+               'AudioCaptureError': '未能擷取麥克風音訊，請稍後再按「重開收音」',
+               'NetworkError': '語音辨識連線中斷，請檢查網絡後再按「重開收音」',
+               'InvalidStateError': '語音辨識狀態衝突，已嘗試重整，請再按一次「重開收音」'
+           };
+           const reasonText = friendlyMap[err?.name] || detail;
+           messageElement.textContent = `⚠️ ${label}：${reasonText}`;
+       }
+
+       function stopRecognitionSoftly() {
+           if (!recognition) return;
+           try {
+               if (isRecognitionActive || isRecognitionStarting) {
+                   recognition.stop();
+               }
+           } catch (e) {}
+       }
+
+       function destroyRecognitionInstance() {
+           isRecognitionStarting = false;
+           isRecognitionActive = false;
+           if (!recognition) return;
+           try {
+               recognition.onstart = null;
+               recognition.onresult = null;
+               recognition.onerror = null;
+               recognition.onend = null;
+               recognition.abort();
+           } catch (e) {}
+           recognition = null;
+       }
+
        function cleanResetRecognitionForHandoff() {
            isWaitingForAnswer = false;
            clearTimeout(timer);
            clearTimeout(listenDelayTimer);
-           if (recognition) {
-               try {
-                   recognition.onresult = null;
-                   recognition.onend = null;
-                   recognition.onerror = null;
-                   recognition.abort();
-               } catch (e) {}
-               recognition = null;
-           }
+           stopRecognitionSoftly();
        }
 
        function checkRecognitionSupport(){
@@ -843,25 +874,31 @@
            }
        }
 
-       function setupRecognitionInstance(){
+       function ensureRecognitionInstance(){
            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-           if(!SpeechRec) return;
+           if(!SpeechRec) return null;
 
            if(recognition){
-               try{
-                   recognition.onresult = null;
-                   recognition.onend = null;
-                   recognition.onerror = null;
-                   recognition.abort();
-               }catch(e){}
-               recognition = null;
+               recognition.lang = 'zh-HK';
+               recognition.interimResults = true;
+               recognition.continuous = false;
+               return recognition;
            }
-           recognition = new SpeechRec();
-           recognition.lang = 'zh-HK';
-           recognition.interimResults = true;
-           recognition.continuous = false;
 
-           recognition.onresult = e => {
+           const rec = new SpeechRec();
+           rec.lang = 'zh-HK';
+           rec.interimResults = true;
+           rec.continuous = false;
+
+           rec.onstart = () => {
+               isRecognitionStarting = false;
+               isRecognitionActive = true;
+               if (isWaitingForAnswer && !correctAnswered && !isSpeakingNow) {
+                   setVisualStatus('listening');
+               }
+           };
+
+           rec.onresult = e => {
                if(!isWaitingForAnswer || correctAnswered) return;
 
                let transcript = '';
@@ -880,29 +917,84 @@
                    isWaitingForAnswer = false;
                    clearTimeout(timer);
                    clearTimeout(listenDelayTimer);
+                   stopRecognitionSoftly();
                    setVisualStatus('idle');
                    checkAnswer(transcript);
                }
            };
 
-           recognition.onerror = () => {
+           rec.onerror = err => {
+               isRecognitionStarting = false;
+               isRecognitionActive = false;
                if (!isWaitingForAnswer || correctAnswered) return;
+               if (err && err.error && err.error !== 'no-speech' && err.error !== 'aborted') {
+                   showRecognitionErrorHint('語音辨識提示', { name: err.error, message: err.message || err.error });
+               }
            };
 
-           recognition.onend = () => {
+           rec.onend = () => {
+               isRecognitionStarting = false;
+               isRecognitionActive = false;
                if(isWaitingForAnswer && !correctAnswered){
                    clearTimeout(listenDelayTimer);
                    listenDelayTimer = setTimeout(() => {
                        if(isWaitingForAnswer && !correctAnswered){
-                           try {
-                               setupRecognitionInstance();
-                               recognition.start();
-                               if (!isSpeakingNow) setVisualStatus('listening');
-                           } catch(err) {}
+                           startRecognitionSafely({ rebuildOnConflict: true, reportError: false });
                        }
-                   }, 350);
+                   }, 450);
                }
            };
+
+           recognition = rec;
+           return recognition;
+       }
+
+       function startRecognitionSafely(options = {}) {
+           const { rebuildOnConflict = false, reportError = true } = options;
+           if (correctAnswered) return false;
+
+           const rec = ensureRecognitionInstance();
+           if (!rec) {
+               if (reportError) {
+                   messageElement.textContent = "⚠️ 瀏覽器唔支援語音辨識，建議使用 Safari 或 Chrome";
+               }
+               return false;
+           }
+
+           if (isRecognitionActive || isRecognitionStarting) {
+               if (rebuildOnConflict) {
+                   destroyRecognitionInstance();
+                   return startRecognitionSafely({ rebuildOnConflict: false, reportError });
+               }
+               return true;
+           }
+
+           isRecognitionStarting = true;
+           try {
+               rec.start();
+               return true;
+           } catch (err) {
+               isRecognitionStarting = false;
+               isRecognitionActive = false;
+               if (rebuildOnConflict) {
+                   destroyRecognitionInstance();
+                   const freshRec = ensureRecognitionInstance();
+                   if (freshRec) {
+                       isRecognitionStarting = true;
+                       try {
+                           freshRec.start();
+                           return true;
+                       } catch (retryErr) {
+                           isRecognitionStarting = false;
+                           isRecognitionActive = false;
+                           if (reportError) showRecognitionErrorHint('未能啟動收音', retryErr);
+                           return false;
+                       }
+                   }
+               }
+               if (reportError) showRecognitionErrorHint('未能啟動收音', err);
+               return false;
+           }
        }
 
        function createNaturalUtterance(txt, rate = 0.92, pitch = 1.08) {
@@ -1003,15 +1095,12 @@
            if(displayIndex === activeQuestions.length) progressBarElement.style.backgroundColor = '#28a745';
        }
 
-       function beginImmediateListening() {
+       function beginImmediateListening(options = {}) {
            if (correctAnswered) return;
            clearTimeout(listenDelayTimer);
            isWaitingForAnswer = true;
            listenStartTime = Date.now();
-           try {
-               setupRecognitionInstance();
-               recognition.start();
-           } catch(e) {}
+           startRecognitionSafely(options);
        }
 
        function startAnswerTimer(durationMs = ANSWER_TIME_LIMIT_MS){
@@ -1502,8 +1591,11 @@
 
        retryMicButton.addEventListener('click', () => {
            if (correctAnswered || isSpeakingNow) return;
-           cleanResetRecognitionForHandoff();
-           beginImmediateListening();
+           clearTimeout(timer);
+           clearTimeout(listenDelayTimer);
+           unlockSpeechSynthesis();
+           destroyRecognitionInstance();
+           beginImmediateListening({ rebuildOnConflict: true, reportError: true });
            startAnswerTimer(isRepeatStage ? REPEAT_TIME_LIMIT_MS : ANSWER_TIME_LIMIT_MS);
        });
 
