@@ -100,11 +100,13 @@
            max-width:90%;
            height:auto;
            max-height:46vh;
+           background-color:#ffffff;
            border:5px solid #fff;
            box-shadow:0 4px 15px rgba(0,0,0,.1);
            border-radius:12px;
            margin:10px auto;
            display:block;
+           object-fit:contain;
            transition: border-color 0.3s ease, box-shadow 0.3s ease;
        }
        #item-image.listening-highlight {
@@ -699,10 +701,11 @@
            choice: '選擇提示'
        };
 
+       // 精選白底單一實物公開圖庫網址（Wikimedia Commons 高清圖庫，無需本地儲存圖片檔）
        const allQuestions = [
            {
                word: "蘋果",
-               image: "蘋果.jpg",
+               image: "https://commons.wikimedia.org/wiki/Special:FilePath/Red_Apple.jpg?width=800",
                phonemic_cue: "蘋",
                semantic_cue: "呢種生果圓碌碌、紅卜卜，咬落爽脆清甜",
                choice_distractors: ["橙", "香蕉"],
@@ -710,7 +713,7 @@
            },
            {
                word: "香蕉",
-               image: "香蕉.jpg",
+               image: "https://commons.wikimedia.org/wiki/Special:FilePath/Banana-Single.jpg?width=800",
                phonemic_cue: "香",
                semantic_cue: "呢種生果黃色彎彎哋，要剝咗皮先食，軟熟香甜",
                choice_distractors: ["西瓜", "蘋果"],
@@ -718,7 +721,7 @@
            },
            {
                word: "芒果",
-               image: "芒果.jpg",
+               image: "https://commons.wikimedia.org/wiki/Special:FilePath/Mango_on_a_white_background.png?width=800",
                phonemic_cue: "芒",
                semantic_cue: "呢種生果黃色香甜多汁，入面有一粒大扁核",
                choice_distractors: ["奇異果", "士多啤梨"],
@@ -726,7 +729,7 @@
            },
            {
                word: "士多啤梨",
-               image: "士多啤梨.jpg",
+               image: "https://commons.wikimedia.org/wiki/Special:FilePath/Strawberry_(transparent_background).png?width=800",
                phonemic_cue: "士",
                semantic_cue: "呢種生果細細粒紅色，表面有好多細籽，酸酸甜甜",
                choice_distractors: ["西瓜", "芒果"],
@@ -734,7 +737,7 @@
            },
            {
                word: "奇異果",
-               image: "奇異果.jpg",
+               image: "https://commons.wikimedia.org/wiki/Special:FilePath/Whole_kiwifruit_on_white_background.jpg?width=800",
                phonemic_cue: "奇",
                semantic_cue: "呢種生果啡色毛茸茸，切開入面係綠色有黑籽",
                choice_distractors: ["蘋果", "香蕉"],
@@ -742,7 +745,7 @@
            },
            {
                word: "西瓜",
-               image: "西瓜.jpg",
+               image: "https://commons.wikimedia.org/wiki/Special:FilePath/Watermelon-2.JPG?width=800",
                phonemic_cue: "西",
                semantic_cue: "呢種生果好大個，外皮綠色有深色花紋，入面紅色好多汁",
                choice_distractors: ["士多啤梨", "橙"],
@@ -1026,8 +1029,17 @@
        }
 
        function preloadImages() {
-           allQuestions.forEach(q => { new Image().src = q.image; });
+           allQuestions.forEach(q => {
+               const img = new Image();
+               img.src = q.image;
+           });
        }
+
+       imageElement.addEventListener('error', () => {
+           if (imageElement.style.display !== 'none') {
+               messageElement.textContent = "⚠️ 圖片載入中，請檢查網絡連線";
+           }
+       });
 
        async function requestWakeLock() {
            if ('wakeLock' in navigator) {
