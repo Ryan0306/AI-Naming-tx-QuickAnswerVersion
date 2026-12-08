@@ -675,6 +675,15 @@
                            <option value="off">關閉備用掣</option>
                        </select>
                    </div>
+                   <div class="setting-row">
+                       <label class="setting-row-label" for="sel-speech-rate">3c. 語音朗讀速度（僅治療師可調）：</label>
+                       <select id="sel-speech-rate" class="setting-select">
+                           <option value="0.72">0.72x（甚慢，適合嚴重理解或構音困難）</option>
+                           <option value="0.82">0.82x（偏慢，適合長者或反應較慢）</option>
+                           <option value="0.92" selected>0.92x（正常，預設）</option>
+                           <option value="1.05">1.05x（稍快）</option>
+                       </select>
+                   </div>
                </div>
 
                <div class="setting-grid-2">
@@ -1017,22 +1026,6 @@
                        correct_aliases: ["毛巾", "面巾"]
                    },
                    {
-                       word: "鹼液",
-                       image: "鹼液.jpg",
-                       phonemic_cue: "鹼",
-                       semantic_cue: "呢樣清潔用品可以加水起泡，洗手或者清潔物品嗰陣會用到",
-                       choice_distractors: ["牙刷", "紙巾"],
-                       correct_aliases: ["鹼液", "梘液", "洗手液", "肥皂液"]
-                   },
-                   {
-                       word: "風扇",
-                       image: "風扇.jpg",
-                       phonemic_cue: "風",
-                       semantic_cue: "呢樣用品靠扇葉轉動吹出涼風，天氣熱嗰陣幫我哋吹涼",
-                       choice_distractors: ["雨傘", "水樽"],
-                       correct_aliases: ["風扇", "電風扇", "扇"]
-                   },
-                   {
                        word: "匙羹",
                        image: "匙羹.jpg",
                        phonemic_cue: "匙",
@@ -1065,20 +1058,20 @@
                        correct_aliases: ["指甲鉗", "指甲剪", "指甲刀"]
                    },
                    {
-                       word: "雨傘",
-                       image: "雨傘.jpg",
-                       phonemic_cue: "雨",
-                       semantic_cue: "呢樣用品落雨或者猛太陽嗰陣會拎出街，撐開可以遮風擋雨",
-                       choice_distractors: ["毛巾", "水樽"],
-                       correct_aliases: ["雨傘", "遮", "傘", "雨遮"]
-                   },
-                   {
                        word: "口罩",
                        image: "口罩.jpg",
                        phonemic_cue: "口",
                        semantic_cue: "呢樣用品掛喺耳仔度遮住口鼻，出入醫院或者人多地方會戴",
                        choice_distractors: ["眼鏡", "紙巾"],
                        correct_aliases: ["口罩"]
+                   },
+                   {
+                       word: "銀包",
+                       image: "銀包.jpg",
+                       phonemic_cue: "銀",
+                       semantic_cue: "呢樣日常用品可以摺埋，出街用嚟裝住散紙、紙幣同身份證",
+                       choice_distractors: ["水樽", "口罩"],
+                       correct_aliases: ["銀包", "錢包", "皮夾"]
                    }
                ]
            },
@@ -1175,8 +1168,8 @@
            cues: ['phonemic', 'semantic', 'choice'],
            order: DEFAULT_CUE_ORDER,
            trigger: 'auto',
-               speechFallback: 'auto',
            speechFallback: 'auto', // 'auto' | 'always' | 'off'
+           speechRate: 0.92,
            answerSec: DEFAULT_ANSWER_SEC,
            repeatSec: DEFAULT_REPEAT_SEC,
            selectedIndices: [0, 1, 2, 3, 4, 5]
@@ -1242,7 +1235,13 @@
 
            isPatientMode = true;
 
-           const [catCode, cueCode, orderCode, trigCode, fbCode, ansRaw, repRaw, itemsRaw = ''] = parts;
+           let catCode, cueCode, orderCode, trigCode, fbCode, spCode, ansRaw, repRaw, itemsRaw;
+           if (parts.length >= 9) {
+               [catCode, cueCode, orderCode, trigCode, fbCode, spCode, ansRaw, repRaw, itemsRaw = ''] = parts;
+           } else {
+               [catCode, cueCode, orderCode, trigCode, fbCode, ansRaw, repRaw, itemsRaw = ''] = parts;
+               spCode = '92';
+           }
            appSettings.category = normalizeCategory(COMPACT_CAT_MAP[catCode] || catCode || 'fruit');
 
            if (cueCode === 'n' || cueCode === 'none') {
@@ -1263,6 +1262,18 @@
 
            const fbMap = { a: 'auto', y: 'always', o: 'off' };
            appSettings.speechFallback = fbMap[fbCode] || 'auto';
+
+           const rateMap = { '72': 0.72, '82': 0.82, '92': 0.92, '105': 1.05 };
+           if (rateMap[spCode]) {
+               appSettings.speechRate = rateMap[spCode];
+           } else {
+               const parsedRate = parseFloat(spCode);
+               if (!isNaN(parsedRate) && parsedRate >= 0.5 && parsedRate <= 1.5) {
+                   appSettings.speechRate = parsedRate;
+               } else {
+                   appSettings.speechRate = 0.92;
+               }
+           }
 
            const a = parseInt(ansRaw, 10);
            if (!isNaN(a) && a >= 3 && a <= 60) appSettings.answerSec = a;
@@ -1293,7 +1304,7 @@
                isPatientMode = true;
            }
 
-           const hasCustomParams = params.has('p') || params.has('cat') || params.has('c') || params.has('o') || params.has('t') || params.has('fb') || params.has('a') || params.has('r') || params.has('i');
+           const hasCustomParams = params.has('p') || params.has('cat') || params.has('c') || params.has('o') || params.has('t') || params.has('fb') || params.has('sr') || params.has('a') || params.has('r') || params.has('i');
            if (!hasCustomParams) {
                if (!isPatientMode) {
                    try {
@@ -1381,6 +1392,13 @@
                }
            }
 
+           if (params.has('sr')) {
+               const srVal = parseFloat(params.get('sr'));
+               if (!isNaN(srVal) && srVal >= 0.5 && srVal <= 1.5) {
+                   appSettings.speechRate = srVal;
+               }
+           }
+
            if (params.has('a')) {
                const a = parseInt(params.get('a'), 10);
                if (a >= 3 && a <= 60) appSettings.answerSec = a;
@@ -1424,6 +1442,8 @@
            const trigCode = appSettings.trigger === 'manual' ? 'm' : 'a';
            const fbMap = { auto: 'a', always: 'y', off: 'o' };
            const fbCode = fbMap[appSettings.speechFallback] || 'a';
+           const rateCodeMap = { 0.72: '72', 0.82: '82', 0.92: '92', 1.05: '105' };
+           const spCode = rateCodeMap[appSettings.speechRate] || String(Math.round((appSettings.speechRate || 0.92) * 100));
            const indices = (overrideIndices && overrideIndices.length > 0)
                ? overrideIndices
                : (appSettings.selectedIndices.length > 0 ? appSettings.selectedIndices : defaultIndices);
@@ -1433,7 +1453,7 @@
                defaultIndices.every((v, idx) => indices[idx] === v);
            const itemsCode = isAllSelected ? 'all' : indices.join(',');
 
-           return `${base}#s=${catCode}~${cueCode}~${orderCode}~${trigCode}~${fbCode}~${appSettings.answerSec}~${appSettings.repeatSec}~${itemsCode}`;
+           return `${base}#s=${catCode}~${cueCode}~${orderCode}~${trigCode}~${fbCode}~${spCode}~${appSettings.answerSec}~${appSettings.repeatSec}~${itemsCode}`;
        }
 
        parseSettingsFromUrl();
@@ -1494,6 +1514,7 @@
        const selCueOrder = document.getElementById('sel-cue-order');
        const selCueTrigger = document.getElementById('sel-cue-trigger');
        const selSpeechFallback = document.getElementById('sel-speech-fallback');
+       const selSpeechRate = document.getElementById('sel-speech-rate');
        const manualFallbackBar = document.getElementById('manual-speech-fallback-bar');
        const selAnsSec = document.getElementById('sel-ans-sec');
        const selRepSec = document.getElementById('sel-rep-sec');
@@ -1943,7 +1964,8 @@
                    const seg = segments[idx];
                    const isSingleTargetWord = (isRepeatStage && idx === segments.length - 1);
                    try {
-                       const u = createNaturalUtterance(seg, isSingleTargetWord ? 0.72 : 0.92, 1.08);
+                       const baseRate = appSettings.speechRate || 0.92;
+                       const u = createNaturalUtterance(seg, isSingleTargetWord ? Math.min(baseRate, 0.72) : baseRate, 1.08);
                        u.onend = () => {
                            idx++;
                            setTimeout(speakNextSegment, 220);
@@ -2181,6 +2203,10 @@
 
        function loadQuestion(i){
            const q = activeQuestions[i];
+           imageElement.onerror = () => {
+               imageElement.onerror = null;
+               messageElement.textContent = `⚠️ 找不到圖片：${q.image}`;
+           };
            imageElement.src = q.image;
            imageElement.style.display = 'block';
            const cueSeq = getActiveCueSequence();
@@ -2206,6 +2232,17 @@
            selCueOrder.value = normalizeCueOrder(appSettings.order);
            selCueTrigger.value = appSettings.trigger;
            if (selSpeechFallback) selSpeechFallback.value = appSettings.speechFallback || 'auto';
+           if (selSpeechRate) {
+               const rateStr = String(appSettings.speechRate || 0.92);
+               const hasOpt = Array.from(selSpeechRate.options).some(o => o.value === rateStr);
+               if (!hasOpt) {
+                   const customOpt = document.createElement('option');
+                   customOpt.value = rateStr;
+                   customOpt.textContent = `${rateStr}x（自訂速度）`;
+                   selSpeechRate.appendChild(customOpt);
+               }
+               selSpeechRate.value = rateStr;
+           }
            selAnsSec.value = String(appSettings.answerSec);
            selRepSec.value = String(appSettings.repeatSec);
 
@@ -2236,6 +2273,7 @@
            appSettings.order = normalizeCueOrder(selCueOrder.value);
            appSettings.trigger = selCueTrigger.value;
            if (selSpeechFallback) appSettings.speechFallback = selSpeechFallback.value || 'auto';
+           if (selSpeechRate) appSettings.speechRate = parseFloat(selSpeechRate.value) || 0.92;
            appSettings.answerSec = parseInt(selAnsSec.value, 10) || DEFAULT_ANSWER_SEC;
            appSettings.repeatSec = parseInt(selRepSec.value, 10) || DEFAULT_REPEAT_SEC;
 
@@ -2260,7 +2298,7 @@
            updateProgress();
        });
 
-       [chkCuePhonemic, chkCueSemantic, chkCueChoice, selCueOrder, selCueTrigger, selSpeechFallback, selAnsSec, selRepSec].filter(Boolean).forEach(el => {
+       [chkCuePhonemic, chkCueSemantic, chkCueChoice, selCueOrder, selCueTrigger, selSpeechFallback, selSpeechRate, selAnsSec, selRepSec].filter(Boolean).forEach(el => {
            el.addEventListener('change', readSettingsFromUI);
        });
 
@@ -2293,6 +2331,7 @@
                order: DEFAULT_CUE_ORDER,
                trigger: 'auto',
                speechFallback: 'auto',
+               speechRate: 0.92,
                answerSec: DEFAULT_ANSWER_SEC,
                repeatSec: DEFAULT_REPEAT_SEC,
                selectedIndices: Array.from({ length: poolLen }, (_, i) => i)
@@ -2324,7 +2363,8 @@
        exportPatientLinkBtn.addEventListener('click', () => {
            readSettingsFromUI();
            if (appSettings.selectedIndices.length === 0) {
-               alert('請最少揀選 1 題水果項目先再匯出連結。');
+               const bank = getCategoryBank(appSettings.category);
+               alert(`請最少揀選 1 題${bank.label}項目先再匯出連結。`);
                return;
            }
            const shareUrl = buildPatientShareUrl();
