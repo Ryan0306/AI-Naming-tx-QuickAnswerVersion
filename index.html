@@ -39,7 +39,7 @@
            position: relative;
            z-index: 1;
        }
-       /* 右上角低調設定按鈕（供治療師直接跳轉查看紀錄） */
+       /* 右上角低調設定按鈕（供 ST / RA 開啟設定及查看紀錄） */
        #quick-records-btn {
            position: absolute;
            top: 14px;
@@ -99,7 +99,7 @@
        #item-image{
            max-width:90%;
            height:auto;
-           max-height:48vh;
+           max-height:46vh;
            border:5px solid #fff;
            box-shadow:0 4px 15px rgba(0,0,0,.1);
            border-radius:12px;
@@ -113,12 +113,42 @@
        }
 
        #message{
-           font-size: clamp(1.5rem, 5vw, 2.1rem);
+           font-size: clamp(1.45rem, 4.8vw, 2.05rem);
            color: #333;
-           min-height: 60px;
-           margin: 12px 0;
+           min-height: 56px;
+           margin: 10px 0;
            font-weight: bold;
-           line-height: 1.4;
+           line-height: 1.45;
+       }
+
+       /* 選擇提示按鈕區（僅於觸發選擇提示時顯示） */
+       #choice-options-container {
+           display: none;
+           flex-wrap: wrap;
+           justify-content: center;
+           gap: 16px;
+           margin: 8px 0 14px 0;
+           width: 100%;
+       }
+       .choice-option-btn {
+           background: #ffffff;
+           color: #1e293b;
+           border: 3px solid #3b82f6;
+           border-radius: 16px;
+           padding: 16px 34px;
+           font-size: clamp(1.45rem, 5vw, 1.9rem);
+           font-weight: bold;
+           cursor: pointer;
+           min-width: 140px;
+           box-shadow: 0 4px 12px rgba(59, 130, 246, 0.16);
+           transition: transform 0.12s, background-color 0.2s;
+           touch-action: manipulation;
+       }
+       .choice-option-btn:hover {
+           background: #eff6ff;
+       }
+       .choice-option-btn:active {
+           transform: scale(0.97);
        }
 
        .btn-base {
@@ -215,6 +245,7 @@
            padding: 12px 10px;
            border-bottom: 1px solid #eee;
            font-size: clamp(1.15rem, 4.2vw, 1.35rem);
+           gap: 8px;
        }
        .summary-item:last-child { border-bottom: none; }
        .summary-word { font-weight: bold; color: #222; }
@@ -222,18 +253,18 @@
            padding: 5px 12px;
            border-radius: 20px;
            font-weight: bold;
-           font-size: 0.9em;
+           font-size: 0.88em;
            white-space: nowrap;
        }
        .badge-correct { background: #d4edda; color: #155724; }
        .badge-cue { background: #fff3cd; color: #856404; }
        .badge-repeat { background: #f8d7da; color: #721c24; }
 
-       /* 治療師臨床記錄頁樣式 */
+       /* 治療師設定與臨床記錄頁樣式 */
        #therapist-panel {
            display: none;
            width: 100%;
-           max-width: 600px;
+           max-width: 640px;
            background: #fff;
            border: 2px solid #5c6bc0;
            border-radius: 14px;
@@ -247,7 +278,7 @@
            font-size: 1.35em;
            font-weight: bold;
            color: #3f51b5;
-           margin-bottom: 12px;
+           margin-bottom: 14px;
            display: flex;
            justify-content: space-between;
            align-items: center;
@@ -263,6 +294,133 @@
            cursor: pointer;
        }
        .btn-close-panel:hover { background: #dee2e6; }
+
+       /* 設定組合區塊 */
+       .settings-card {
+           background: #f8faff;
+           border: 1px solid #dbe4ff;
+           border-radius: 12px;
+           padding: 14px;
+           margin-bottom: 16px;
+       }
+       .settings-card-title {
+           font-size: 1.12em;
+           font-weight: bold;
+           color: #1e3a8a;
+           margin-bottom: 10px;
+           display: flex;
+           justify-content: space-between;
+           align-items: center;
+       }
+       .setting-row {
+           margin-bottom: 12px;
+       }
+       .setting-row-label {
+           display: block;
+           font-weight: bold;
+           font-size: 0.98em;
+           color: #334155;
+           margin-bottom: 6px;
+       }
+       .chip-group {
+           display: flex;
+           flex-wrap: wrap;
+           gap: 8px;
+       }
+       .check-chip {
+           display: inline-flex;
+           align-items: center;
+           gap: 6px;
+           background: #fff;
+           border: 1.5px solid #cbd5e1;
+           border-radius: 10px;
+           padding: 7px 12px;
+           font-size: 0.96em;
+           font-weight: 600;
+           color: #1e293b;
+           cursor: pointer;
+           user-select: none;
+       }
+       .check-chip input[type="checkbox"] {
+           width: 17px;
+           height: 17px;
+           accent-color: #3f51b5;
+           cursor: pointer;
+       }
+       .setting-select {
+           width: 100%;
+           padding: 9px 12px;
+           border: 1.5px solid #cbd5e1;
+           border-radius: 8px;
+           font-size: 0.98em;
+           background: #fff;
+           color: #1e293b;
+           font-family: inherit;
+           box-sizing: border-box;
+       }
+       .setting-grid-2 {
+           display: grid;
+           grid-template-columns: 1fr 1fr;
+           gap: 10px;
+       }
+       @media (max-width: 520px) {
+           .setting-grid-2 { grid-template-columns: 1fr; }
+       }
+       .mini-action-btn {
+           background: #e2e8f0;
+           color: #334155;
+           border: none;
+           border-radius: 6px;
+           padding: 4px 10px;
+           font-size: 0.85em;
+           font-weight: bold;
+           cursor: pointer;
+       }
+       .mini-action-btn:hover { background: #cbd5e1; }
+       .setting-btn-row {
+           display: flex;
+           gap: 10px;
+           flex-wrap: wrap;
+           margin-top: 12px;
+       }
+       .btn-apply-start {
+           background: #28a745;
+           padding: 12px 16px;
+           font-size: 1.02em;
+           font-weight: bold;
+           flex: 1;
+       }
+       .btn-apply-start:hover { background: #218838; }
+       .btn-export-link {
+           background: #2563eb;
+           padding: 12px 16px;
+           font-size: 1.02em;
+           font-weight: bold;
+           flex: 1;
+       }
+       .btn-export-link:hover { background: #1d4ed8; }
+       .btn-export-wrong-link {
+           background: #d97706;
+           padding: 11px 16px;
+           font-size: 0.98em;
+           font-weight: bold;
+           width: 100%;
+           margin-top: 8px;
+           display: none;
+       }
+       .btn-export-wrong-link:hover { background: #b45309; }
+       .link-preview-box {
+           display: none;
+           margin-top: 10px;
+           background: #fff;
+           border: 1px solid #bfdbfe;
+           border-radius: 8px;
+           padding: 8px 10px;
+           font-size: 0.85em;
+           color: #1e40af;
+           word-break: break-all;
+       }
+
        .therapist-field {
            margin-bottom: 12px;
        }
@@ -396,26 +554,100 @@
    <canvas id="fireworks-canvas"></canvas>
 
    <div class="container">
-       <!-- 主頁低調設定按鈕：點擊可直接查看訓練紀錄 -->
-       <button id="quick-records-btn" title="查看訓練記錄" aria-label="查看訓練記錄">⚙️</button>
+       <!-- 主頁低調設定按鈕：點擊可調整設定組合及查看訓練紀錄（病人專用連結會自動隱藏） -->
+       <button id="quick-records-btn" title="練習設定與訓練記錄" aria-label="練習設定與訓練記錄">⚙️</button>
 
        <h1>命名練習：水果</h1>
        <div id="status-badge" class="status-idle">準備中...</div>
        <img id="item-image" src="" alt="目標物品圖片" style="display:none">
        <button id="cue-button" class="btn-base" style="display:none">提示</button>
        <div id="message">開啟麥克風及聲音權限</div>
+       <div id="choice-options-container"></div>
        
        <div id="summary-container">
            <div class="summary-header" id="summary-score">練習記錄</div>
            <ul class="summary-list" id="summary-list"></ul>
        </div>
 
-       <!-- 治療師記錄頁 -->
+       <!-- ST / RA 設定組合與治療師記錄頁 -->
        <div id="therapist-panel">
            <div class="therapist-title">
-               <span>📋 治療師訓練記錄頁</span>
+               <span>⚙️ 練習設定與治療師記錄</span>
                <button id="close-therapist-btn" class="btn-close-panel">✕ 關閉</button>
            </div>
+
+           <!-- Setting 組合面板（可匯出 Patient 專用 Link） -->
+           <div class="settings-card">
+               <div class="settings-card-title">
+                   <span>🎛️ 練習與提示組合（可匯出病人專用連結）</span>
+                   <button type="button" id="reset-settings-btn" class="mini-action-btn">↺ 重設預設</button>
+               </div>
+
+               <div class="setting-row">
+                   <span class="setting-row-label">1. 啟用提示類型（可自由配搭）：</span>
+                   <div class="chip-group">
+                       <label class="check-chip"><input type="checkbox" id="chk-cue-phonemic" checked> 單字提示（首字音素）</label>
+                       <label class="check-chip"><input type="checkbox" id="chk-cue-semantic" checked> 語意提示（特徵描述）</label>
+                       <label class="check-chip"><input type="checkbox" id="chk-cue-choice" checked> 選擇提示（二選一）</label>
+                   </div>
+               </div>
+
+               <div class="setting-grid-2">
+                   <div class="setting-row">
+                       <label class="setting-row-label" for="sel-cue-order">2. 提示出現順序：</label>
+                       <select id="sel-cue-order" class="setting-select">
+                           <option value="phonemic_first">單字 → 語意 → 選擇</option>
+                           <option value="semantic_first">語意 → 單字 → 選擇（由弱至強）</option>
+                       </select>
+                   </div>
+                   <div class="setting-row">
+                       <label class="setting-row-label" for="sel-cue-trigger">3. 提示觸發方式：</label>
+                       <select id="sel-cue-trigger" class="setting-select">
+                           <option value="auto">自動漸進（超時自動出下一級）</option>
+                           <option value="manual">手動提示（超時直接跟讀）</option>
+                       </select>
+                   </div>
+               </div>
+
+               <div class="setting-grid-2">
+                   <div class="setting-row">
+                       <label class="setting-row-label" for="sel-ans-sec">4. 作答思考時間：</label>
+                       <select id="sel-ans-sec" class="setting-select">
+                           <option value="5">5 秒</option>
+                           <option value="10" selected>10 秒（預設）</option>
+                           <option value="15">15 秒</option>
+                           <option value="20">20 秒</option>
+                       </select>
+                   </div>
+                   <div class="setting-row">
+                       <label class="setting-row-label" for="sel-rep-sec">5. 仿說跟讀時間：</label>
+                       <select id="sel-rep-sec" class="setting-select">
+                           <option value="5">5 秒</option>
+                           <option value="8" selected>8 秒（預設）</option>
+                           <option value="12">12 秒</option>
+                       </select>
+                   </div>
+               </div>
+
+               <div class="setting-row" style="margin-bottom:6px;">
+                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                       <span class="setting-row-label" style="margin:0;">6. 指定練習題目：</span>
+                       <div style="display:flex;gap:6px;">
+                           <button type="button" id="select-all-items-btn" class="mini-action-btn">全選</button>
+                           <button type="button" id="select-wrong-items-btn" class="mini-action-btn" style="display:none;">只選今次錯題</button>
+                       </div>
+                   </div>
+                   <div class="chip-group" id="item-checkbox-group"></div>
+               </div>
+
+               <div class="setting-btn-row">
+                   <button type="button" id="apply-start-btn" class="btn-base btn-apply-start">▶ 套用設定並開始練習</button>
+                   <button type="button" id="export-patient-link-btn" class="btn-base btn-export-link">🔗 複製病人專用連結</button>
+               </div>
+               <button type="button" id="export-wrong-link-btn" class="btn-base btn-export-wrong-link">🎯 一鍵複製「今次錯題」病人連結</button>
+               <div id="link-preview-box" class="link-preview-box"></div>
+           </div>
+
            <div id="current-session-fields">
                <div class="therapist-field">
                    <label for="patient-name">訓練者姓名 / 床號 / 院舍（選填）：</label>
@@ -445,7 +677,7 @@
        <div class="action-buttons">
            <button id="review-wrong-button" class="btn-base">🔄 重溫做錯嘅題目</button>
            <button id="start-button" class="btn-base">開始練習</button>
-           <button id="therapist-toggle-btn" class="btn-base">📋 治療師記錄頁</button>
+           <button id="therapist-toggle-btn" class="btn-base">📋 治療師記錄與設定</button>
        </div>
    </div>
    <div class="progress-bar-container">
@@ -456,22 +688,180 @@
    </div>
 
    <script>
-       const ANSWER_TIME_LIMIT_MS = 10000;
-       const REPEAT_TIME_LIMIT_MS = 8000;
+       const DEFAULT_ANSWER_SEC = 10;
+       const DEFAULT_REPEAT_SEC = 8;
        const STORAGE_KEY = 'st_naming_fruit_records_v1';
+       const SETTINGS_STORAGE_KEY = 'st_naming_fruit_settings_v2';
+
+       const CUE_LABELS = {
+           phonemic: '單字提示',
+           semantic: '語意提示',
+           choice: '選擇提示'
+       };
 
        const allQuestions = [
-           {word:"蘋果",image:"蘋果.jpg",phonemic_cue:"蘋",correct_aliases:["蘋果"]},
-           {word:"香蕉",image:"香蕉.jpg",phonemic_cue:"香",correct_aliases:["香蕉","蕉"]},
-           {word:"芒果",image:"芒果.jpg",phonemic_cue:"芒",correct_aliases:["芒果","芒"]},
-           {word:"士多啤梨",image:"士多啤梨.jpg",phonemic_cue:"士",correct_aliases:["士多啤梨","草莓"]},
-           {word:"奇異果",image:"奇異果.jpg",phonemic_cue:"奇",correct_aliases:["奇異果","獼猴桃"]},
-           {word:"西瓜",image:"西瓜.jpg",phonemic_cue:"西",correct_aliases:["西瓜"]}
+           {
+               word: "蘋果",
+               image: "蘋果.jpg",
+               phonemic_cue: "蘋",
+               semantic_cue: "呢種生果圓碌碌、紅卜卜，咬落爽脆清甜",
+               choice_distractors: ["橙", "香蕉"],
+               correct_aliases: ["蘋果"]
+           },
+           {
+               word: "香蕉",
+               image: "香蕉.jpg",
+               phonemic_cue: "香",
+               semantic_cue: "呢種生果黃色彎彎哋，要剝咗皮先食，軟熟香甜",
+               choice_distractors: ["西瓜", "蘋果"],
+               correct_aliases: ["香蕉", "蕉"]
+           },
+           {
+               word: "芒果",
+               image: "芒果.jpg",
+               phonemic_cue: "芒",
+               semantic_cue: "呢種生果黃色香甜多汁，入面有一粒大扁核",
+               choice_distractors: ["奇異果", "士多啤梨"],
+               correct_aliases: ["芒果", "芒"]
+           },
+           {
+               word: "士多啤梨",
+               image: "士多啤梨.jpg",
+               phonemic_cue: "士",
+               semantic_cue: "呢種生果細細粒紅色，表面有好多細籽，酸酸甜甜",
+               choice_distractors: ["西瓜", "芒果"],
+               correct_aliases: ["士多啤梨", "草莓"]
+           },
+           {
+               word: "奇異果",
+               image: "奇異果.jpg",
+               phonemic_cue: "奇",
+               semantic_cue: "呢種生果啡色毛茸茸，切開入面係綠色有黑籽",
+               choice_distractors: ["蘋果", "香蕉"],
+               correct_aliases: ["奇異果", "獼猴桃"]
+           },
+           {
+               word: "西瓜",
+               image: "西瓜.jpg",
+               phonemic_cue: "西",
+               semantic_cue: "呢種生果好大個，外皮綠色有深色花紋，入面紅色好多汁",
+               choice_distractors: ["士多啤梨", "橙"],
+               correct_aliases: ["西瓜"]
+           }
        ];
 
-       let activeQuestions = [...allQuestions];
+       /* ================= 練習設定組合（支援 URL 參數匯出 Patient Link） ================= */
+       let isPatientMode = false;
+       let appSettings = {
+           cues: ['phonemic', 'semantic', 'choice'],
+           order: 'phonemic_first',
+           trigger: 'auto',
+           answerSec: DEFAULT_ANSWER_SEC,
+           repeatSec: DEFAULT_REPEAT_SEC,
+           selectedIndices: [0, 1, 2, 3, 4, 5]
+       };
+
+       function getActiveCueSequence() {
+           const baseOrder = appSettings.order === 'semantic_first'
+               ? ['semantic', 'phonemic', 'choice']
+               : ['phonemic', 'semantic', 'choice'];
+           return baseOrder.filter(c => appSettings.cues.includes(c));
+       }
+
+       function getConfiguredQuestionSet() {
+           const indices = (appSettings.selectedIndices || []).filter(i => i >= 0 && i < allQuestions.length);
+           if (indices.length === 0) return [...allQuestions];
+           return indices.map(i => allQuestions[i]);
+       }
+
+       function parseSettingsFromUrl() {
+           const params = new URLSearchParams(window.location.search);
+           if (params.get('p') === '1' || params.get('mode') === 'patient') {
+               isPatientMode = true;
+           }
+
+           const hasCustomParams = params.has('p') || params.has('c') || params.has('t') || params.has('a') || params.has('r') || params.has('i');
+           if (!hasCustomParams) {
+               if (!isPatientMode) {
+                   try {
+                       const saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || 'null');
+                       if (saved && typeof saved === 'object') {
+                           appSettings = { ...appSettings, ...saved };
+                       }
+                   } catch (e) {}
+               }
+               return;
+           }
+
+           if (params.has('c')) {
+               const cParam = params.get('c');
+               if (cParam === 'none' || cParam === '') {
+                   appSettings.cues = [];
+               } else {
+                   const map = { p: 'phonemic', phonemic: 'phonemic', s: 'semantic', semantic: 'semantic', ch: 'choice', choice: 'choice' };
+                   const parsedCues = cParam.split(',').map(k => map[k.trim()]).filter(Boolean);
+                   appSettings.cues = parsedCues;
+                   if (parsedCues.indexOf('semantic') !== -1 && parsedCues.indexOf('phonemic') !== -1) {
+                       appSettings.order = parsedCues.indexOf('semantic') < parsedCues.indexOf('phonemic') ? 'semantic_first' : 'phonemic_first';
+                   } else if (parsedCues[0] === 'semantic') {
+                       appSettings.order = 'semantic_first';
+                   } else {
+                       appSettings.order = 'phonemic_first';
+                   }
+               }
+           }
+
+           if (params.has('t')) {
+               appSettings.trigger = (params.get('t') === 'm' || params.get('t') === 'manual') ? 'manual' : 'auto';
+           }
+
+           if (params.has('a')) {
+               const a = parseInt(params.get('a'), 10);
+               if (a >= 3 && a <= 60) appSettings.answerSec = a;
+           }
+
+           if (params.has('r')) {
+               const r = parseInt(params.get('r'), 10);
+               if (r >= 3 && r <= 60) appSettings.repeatSec = r;
+           }
+
+           if (params.has('i')) {
+               const idxs = params.get('i').split(',')
+                   .map(s => parseInt(s.trim(), 10))
+                   .filter(n => !isNaN(n) && n >= 0 && n < allQuestions.length);
+               if (idxs.length > 0) {
+                   appSettings.selectedIndices = Array.from(new Set(idxs));
+               }
+           }
+       }
+
+       function buildPatientShareUrl(overrideIndices = null) {
+           const url = new URL(window.location.href.split('?')[0]);
+           const seq = getActiveCueSequence();
+           const codeMap = { phonemic: 'p', semantic: 's', choice: 'ch' };
+           const cueParam = seq.length > 0 ? seq.map(c => codeMap[c]).join(',') : 'none';
+           const trigParam = appSettings.trigger === 'manual' ? 'm' : 'a';
+           const indices = (overrideIndices && overrideIndices.length > 0)
+               ? overrideIndices
+               : (appSettings.selectedIndices.length > 0 ? appSettings.selectedIndices : [0, 1, 2, 3, 4, 5]);
+
+           url.searchParams.set('p', '1');
+           url.searchParams.set('c', cueParam);
+           url.searchParams.set('t', trigParam);
+           url.searchParams.set('a', String(appSettings.answerSec));
+           url.searchParams.set('r', String(appSettings.repeatSec));
+           url.searchParams.set('i', indices.join(','));
+           return url.toString();
+       }
+
+       parseSettingsFromUrl();
+       /* ======================================================================== */
+
+       let activeQuestions = getConfiguredQuestionSet();
        let currentQuestionIndex = 0;
        let currentCueLevel = 0;
+       let currentCueType = null;
+       let usedCueTypes = [];
        let timer = null;
        let listenDelayTimer = null;
        let speakFallbackTimer = null;
@@ -489,6 +879,7 @@
 
        const imageElement = document.getElementById('item-image');
        const messageElement = document.getElementById('message');
+       const choiceOptionsContainer = document.getElementById('choice-options-container');
        const progressBarElement = document.getElementById('progress-bar');
        const progressTextElement = document.getElementById('progress-text');
        const cueButton = document.getElementById('cue-button');
@@ -512,6 +903,23 @@
        const summaryList = document.getElementById('summary-list');
        const summaryScore = document.getElementById('summary-score');
        const synth = window.speechSynthesis || null;
+
+       // 設定面板元素
+       const chkCuePhonemic = document.getElementById('chk-cue-phonemic');
+       const chkCueSemantic = document.getElementById('chk-cue-semantic');
+       const chkCueChoice = document.getElementById('chk-cue-choice');
+       const selCueOrder = document.getElementById('sel-cue-order');
+       const selCueTrigger = document.getElementById('sel-cue-trigger');
+       const selAnsSec = document.getElementById('sel-ans-sec');
+       const selRepSec = document.getElementById('sel-rep-sec');
+       const itemCheckboxGroup = document.getElementById('item-checkbox-group');
+       const selectAllItemsBtn = document.getElementById('select-all-items-btn');
+       const selectWrongItemsBtn = document.getElementById('select-wrong-items-btn');
+       const resetSettingsBtn = document.getElementById('reset-settings-btn');
+       const applyStartBtn = document.getElementById('apply-start-btn');
+       const exportPatientLinkBtn = document.getElementById('export-patient-link-btn');
+       const exportWrongLinkBtn = document.getElementById('export-wrong-link-btn');
+       const linkPreviewBox = document.getElementById('link-preview-box');
 
        /* ================= 滿分煙花慶祝特效 ================= */
        const fwCanvas = document.getElementById('fireworks-canvas');
@@ -819,12 +1227,12 @@
                if(callback) callback();
            };
 
-           speakFallbackTimer = setTimeout(done, 8000);
+           speakFallbackTimer = setTimeout(done, 8500);
 
            setTimeout(() => {
                if(finished || currentToken !== speakCancelToken) return;
 
-               if(currentCueLevel === 1 && text === ""){
+               if(currentCueType === 'phonemic' && text === ""){
                     const ch = activeQuestions[currentQuestionIndex].phonemic_cue;
                     const a = createNaturalUtterance("提示一下，呢個係", 0.92, 1.08);
                     const b = createNaturalUtterance(ch, 0.6, 1.05);
@@ -865,9 +1273,49 @@
            }, 50);
        }
 
+       function hideChoiceOptions() {
+           choiceOptionsContainer.style.display = 'none';
+           choiceOptionsContainer.innerHTML = '';
+       }
+
+       function renderChoiceOptions(questionObj) {
+           choiceOptionsContainer.innerHTML = '';
+           const distractors = questionObj.choice_distractors || ['橙'];
+           const randomDistractor = distractors[Math.floor(Math.random() * distractors.length)];
+           const options = [questionObj.word, randomDistractor];
+           shuffleArray(options);
+
+           options.forEach(opt => {
+               const btn = document.createElement('button');
+               btn.type = 'button';
+               btn.className = 'choice-option-btn';
+               btn.textContent = opt;
+               btn.addEventListener('click', () => {
+                   if (correctAnswered || !isWaitingForAnswer) return;
+                   isWaitingForAnswer = false;
+                   clearTimeout(timer);
+                   clearTimeout(listenDelayTimer);
+                   try { recognition?.abort(); } catch (e) {}
+
+                   if (opt === questionObj.word) {
+                       checkAnswer(opt);
+                   } else {
+                       hideChoiceOptions();
+                       cueButton.style.display = 'none';
+                       speak('唔係呢個呀，我哋一齊睇下', () => handleFinalAnswer(questionObj.word), false);
+                   }
+               });
+               choiceOptionsContainer.appendChild(btn);
+           });
+
+           choiceOptionsContainer.style.display = 'flex';
+           return options;
+       }
+
        function updateProgress(){
            const displayIndex = Math.max(0, currentQuestionIndex);
-           const p = (displayIndex / activeQuestions.length) * 100;
+           const total = Math.max(1, activeQuestions.length);
+           const p = (displayIndex / total) * 100;
            progressBarElement.style.width = p + '%';
            progressTextElement.textContent = displayIndex + '/' + activeQuestions.length;
            if(displayIndex === activeQuestions.length) progressBarElement.style.backgroundColor = '#28a745';
@@ -884,7 +1332,7 @@
            } catch(e) {}
        }
 
-       function startAnswerTimer(durationMs = ANSWER_TIME_LIMIT_MS){
+       function startAnswerTimer(durationMs = appSettings.answerSec * 1000){
            if(correctAnswered || !isWaitingForAnswer) return;
            clearTimeout(timer);
 
@@ -897,8 +1345,16 @@
                try{ recognition?.abort(); }catch(e){}
                setVisualStatus('idle');
 
-               if (isRepeatStage) handleRepeatTimeout();
-               else setTimeout(moveToNextCue, 600);
+               if (isRepeatStage) {
+                   handleRepeatTimeout();
+               } else if (appSettings.trigger === 'manual') {
+                   hideChoiceOptions();
+                   cueButton.style.display = 'none';
+                   const q = activeQuestions[currentQuestionIndex];
+                   setTimeout(() => handleFinalAnswer(q.word), 600);
+               } else {
+                   setTimeout(moveToNextCue, 600);
+               }
            }, durationMs);
        }
 
@@ -914,38 +1370,53 @@
                 try{ if(synth && synth.speaking) synth.cancel(); }catch(e){}
                 isSpeakingNow = false;
                 cueButton.style.display = 'none';
+                hideChoiceOptions();
 
                 const spokenWord = (q.word === "士多啤梨" && matchedAlias === "草莓") ? "草莓" : q.word;
 
                 if (isRepeatStage) {
-                    recordResult(q, 'repeat_success', spokenWord);
+                    recordResult(q, 'repeat_success', spokenWord, usedCueTypes);
                     setTimeout(() => handleRepeatCorrect(spokenWord), 100);
                 } else {
-                    recordResult(q, currentCueLevel === 0 ? 'independent' : 'cued', spokenWord);
+                    recordResult(q, currentCueLevel === 0 ? 'independent' : 'cued', spokenWord, usedCueTypes);
                     setTimeout(() => handleCorrectAnswer(spokenWord), 100);
                 }
            }else{
                 try{ recognition?.abort(); }catch(e){}
                 if(elapsed < 1200){
                     isWaitingForAnswer = true;
-                    startAnswerTimer(isRepeatStage ? REPEAT_TIME_LIMIT_MS : ANSWER_TIME_LIMIT_MS);
+                    startAnswerTimer(isRepeatStage ? appSettings.repeatSec * 1000 : appSettings.answerSec * 1000);
                     return;
                 }
 
-                if (isRepeatStage) handleRepeatTimeout();
-                else setTimeout(moveToNextCue, 1000);
+                if (isRepeatStage) {
+                    handleRepeatTimeout();
+                } else if (appSettings.trigger === 'manual') {
+                    hideChoiceOptions();
+                    cueButton.style.display = 'none';
+                    setTimeout(() => handleFinalAnswer(q.word), 800);
+                } else {
+                    setTimeout(moveToNextCue, 1000);
+                }
            }
        }
 
-       function recordResult(questionObj, status, displayWord = questionObj.word) {
+       function recordResult(questionObj, status, displayWord = questionObj.word, cues = []) {
            if (!resultsRecord.some(r => r.question.word === questionObj.word)) {
-               resultsRecord.push({ question: questionObj, word: displayWord, status });
+               resultsRecord.push({
+                   question: questionObj,
+                   word: displayWord,
+                   status,
+                   cuesUsed: [...cues]
+               });
            }
        }
 
        function handleCorrectAnswer(w){
            currentCueLevel = 0;
+           currentCueType = null;
            isRepeatStage = false;
+           hideChoiceOptions();
            messageElement.textContent = w;
            const praise = ["啱喇", "好叻呀", "答啱晒", "冇錯"][Math.floor(Math.random()*4)];
            speak(`${praise}！呢個就係${w}`, () => setTimeout(moveToNextQuestion, 900), false);
@@ -953,7 +1424,9 @@
 
        function handleRepeatCorrect(w){
            currentCueLevel = 0;
+           currentCueType = null;
            isRepeatStage = false;
+           hideChoiceOptions();
            messageElement.textContent = w;
            const praise = [
                `啱喇！讀得好清楚，呢個就係${w}`,
@@ -965,9 +1438,11 @@
 
        function handleRepeatTimeout(){
            const q = activeQuestions[currentQuestionIndex];
-           recordResult(q, 'repeat_missed', q.word);
+           recordResult(q, 'repeat_missed', q.word, usedCueTypes);
            isRepeatStage = false;
            currentCueLevel = 0;
+           currentCueType = null;
+           hideChoiceOptions();
            speak(`唔緊要，記住呢個係${q.word}，我哋試下下一題`, () => setTimeout(moveToNextQuestion, 800), false);
        }
 
@@ -975,15 +1450,34 @@
            clearTimeout(timer);
            clearTimeout(listenDelayTimer);
            isWaitingForAnswer = false;
+           hideChoiceOptions();
 
            if(correctAnswered) return;
-           currentCueLevel++;
            const q = activeQuestions[currentQuestionIndex];
-           messageElement.textContent = "";
-           if(currentCueLevel === 1) {
-               beginImmediateListening();
-               speak("", () => startAnswerTimer(ANSWER_TIME_LIMIT_MS), true);
+           const cueSeq = getActiveCueSequence();
+
+           if (currentCueLevel < cueSeq.length) {
+               const nextCue = cueSeq[currentCueLevel];
+               currentCueLevel++;
+               currentCueType = nextCue;
+               if (!usedCueTypes.includes(nextCue)) usedCueTypes.push(nextCue);
+
+               if (nextCue === 'phonemic') {
+                   messageElement.textContent = "";
+                   beginImmediateListening();
+                   speak("", () => startAnswerTimer(appSettings.answerSec * 1000), true);
+               } else if (nextCue === 'semantic') {
+                   messageElement.textContent = `💡 ${q.semantic_cue}`;
+                   beginImmediateListening();
+                   speak(q.semantic_cue, () => startAnswerTimer(appSettings.answerSec * 1000), true);
+               } else if (nextCue === 'choice') {
+                   const opts = renderChoiceOptions(q);
+                   messageElement.textContent = `係「${opts[0]}」定係「${opts[1]}」？`;
+                   beginImmediateListening();
+                   speak(`呢個係${opts[0]}，定係${opts[1]}呀？`, () => startAnswerTimer(appSettings.answerSec * 1000), true);
+               }
            } else {
+               currentCueType = null;
                cueButton.style.display = 'none';
                handleFinalAnswer(q.word);
            }
@@ -994,9 +1488,11 @@
            clearTimeout(listenDelayTimer);
            isWaitingForAnswer = false;
            isRepeatStage = true;
+           currentCueType = null;
+           hideChoiceOptions();
            messageElement.textContent = w;
            beginImmediateListening();
-           speak(`呢個係${w}，你試下讀一次，${w}`, () => startAnswerTimer(REPEAT_TIME_LIMIT_MS), true);
+           speak(`呢個係${w}，你試下讀一次，${w}`, () => startAnswerTimer(appSettings.repeatSec * 1000), true);
        }
 
        function moveToNextQuestion(){
@@ -1006,7 +1502,10 @@
            isRepeatStage = false;
            currentQuestionIndex++;
            currentCueLevel = 0;
+           currentCueType = null;
+           usedCueTypes = [];
            correctAnswered = false;
+           hideChoiceOptions();
            updateProgress();
            if(currentQuestionIndex < activeQuestions.length) loadQuestion(currentQuestionIndex);
            else handleCompletion();
@@ -1016,12 +1515,155 @@
            const q = activeQuestions[i];
            imageElement.src = q.image;
            imageElement.style.display = 'block';
-           cueButton.style.display = 'block';
+           const cueSeq = getActiveCueSequence();
+           cueButton.style.display = cueSeq.length > 0 ? 'block' : 'none';
            messageElement.textContent = "";
+           hideChoiceOptions();
 
            beginImmediateListening();
-           speak("呢個咩嚟架？", () => startAnswerTimer(ANSWER_TIME_LIMIT_MS), true);
+           speak("呢個咩嚟架？", () => startAnswerTimer(appSettings.answerSec * 1000), true);
        }
+
+       /* ================= 設定組合同步與匯出病人專用連結 ================= */
+       function renderSettingsUI() {
+           chkCuePhonemic.checked = appSettings.cues.includes('phonemic');
+           chkCueSemantic.checked = appSettings.cues.includes('semantic');
+           chkCueChoice.checked = appSettings.cues.includes('choice');
+           selCueOrder.value = appSettings.order;
+           selCueTrigger.value = appSettings.trigger;
+           selAnsSec.value = String(appSettings.answerSec);
+           selRepSec.value = String(appSettings.repeatSec);
+
+           itemCheckboxGroup.innerHTML = '';
+           allQuestions.forEach((q, idx) => {
+               const label = document.createElement('label');
+               label.className = 'check-chip';
+               const cb = document.createElement('input');
+               cb.type = 'checkbox';
+               cb.value = String(idx);
+               cb.checked = appSettings.selectedIndices.includes(idx);
+               cb.addEventListener('change', readSettingsFromUI);
+               label.appendChild(cb);
+               label.appendChild(document.createTextNode(' ' + q.word));
+               itemCheckboxGroup.appendChild(label);
+           });
+       }
+
+       function readSettingsFromUI() {
+           const cues = [];
+           if (chkCuePhonemic.checked) cues.push('phonemic');
+           if (chkCueSemantic.checked) cues.push('semantic');
+           if (chkCueChoice.checked) cues.push('choice');
+           appSettings.cues = cues;
+           appSettings.order = selCueOrder.value;
+           appSettings.trigger = selCueTrigger.value;
+           appSettings.answerSec = parseInt(selAnsSec.value, 10) || DEFAULT_ANSWER_SEC;
+           appSettings.repeatSec = parseInt(selRepSec.value, 10) || DEFAULT_REPEAT_SEC;
+
+           const checkedBoxes = Array.from(itemCheckboxGroup.querySelectorAll('input[type="checkbox"]:checked'));
+           appSettings.selectedIndices = checkedBoxes.map(cb => parseInt(cb.value, 10));
+
+           if (!isPatientMode) {
+               try {
+                   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(appSettings));
+               } catch (e) {}
+           }
+       }
+
+       [chkCuePhonemic, chkCueSemantic, chkCueChoice, selCueOrder, selCueTrigger, selAnsSec, selRepSec].forEach(el => {
+           el.addEventListener('change', readSettingsFromUI);
+       });
+
+       selectAllItemsBtn.addEventListener('click', () => {
+           appSettings.selectedIndices = [0, 1, 2, 3, 4, 5];
+           renderSettingsUI();
+           readSettingsFromUI();
+       });
+
+       selectWrongItemsBtn.addEventListener('click', () => {
+           const wrongIndices = resultsRecord
+               .filter(r => r.status !== 'independent')
+               .map(r => allQuestions.findIndex(q => q.word === r.question.word))
+               .filter(idx => idx !== -1);
+           if (wrongIndices.length > 0) {
+               appSettings.selectedIndices = wrongIndices;
+               renderSettingsUI();
+               readSettingsFromUI();
+           }
+       });
+
+       resetSettingsBtn.addEventListener('click', () => {
+           appSettings = {
+               cues: ['phonemic', 'semantic', 'choice'],
+               order: 'phonemic_first',
+               trigger: 'auto',
+               answerSec: DEFAULT_ANSWER_SEC,
+               repeatSec: DEFAULT_REPEAT_SEC,
+               selectedIndices: [0, 1, 2, 3, 4, 5]
+           };
+           renderSettingsUI();
+           readSettingsFromUI();
+           linkPreviewBox.style.display = 'none';
+       });
+
+       async function copyUrlWithFeedback(url, btnEl, defaultLabel) {
+           linkPreviewBox.style.display = 'block';
+           linkPreviewBox.textContent = `病人專用連結：${url}`;
+           try {
+               await navigator.clipboard.writeText(url);
+               btnEl.textContent = '✅ 已複製病人連結！';
+               setTimeout(() => { btnEl.textContent = defaultLabel; }, 2200);
+           } catch (e) {
+               const ta = document.createElement('textarea');
+               ta.value = url;
+               document.body.appendChild(ta);
+               ta.select();
+               document.execCommand('copy');
+               document.body.removeChild(ta);
+               btnEl.textContent = '✅ 已複製病人連結！';
+               setTimeout(() => { btnEl.textContent = defaultLabel; }, 2200);
+           }
+       }
+
+       exportPatientLinkBtn.addEventListener('click', () => {
+           readSettingsFromUI();
+           if (appSettings.selectedIndices.length === 0) {
+               alert('請最少揀選 1 題水果項目先再匯出連結。');
+               return;
+           }
+           const shareUrl = buildPatientShareUrl();
+           copyUrlWithFeedback(shareUrl, exportPatientLinkBtn, '🔗 複製病人專用連結');
+       });
+
+       exportWrongLinkBtn.addEventListener('click', () => {
+           readSettingsFromUI();
+           const wrongIndices = resultsRecord
+               .filter(r => r.status !== 'independent')
+               .map(r => allQuestions.findIndex(q => q.word === r.question.word))
+               .filter(idx => idx !== -1);
+           if (wrongIndices.length === 0) return;
+           const shareUrl = buildPatientShareUrl(wrongIndices);
+           copyUrlWithFeedback(shareUrl, exportWrongLinkBtn, '🎯 一鍵複製「今次錯題」病人連結');
+       });
+
+       applyStartBtn.addEventListener('click', () => {
+           readSettingsFromUI();
+           if (appSettings.selectedIndices.length === 0) {
+               alert('請最少揀選 1 題水果項目。');
+               return;
+           }
+           const chosenSet = getConfiguredQuestionSet();
+           if (permButton.style.display !== 'none') {
+               activeQuestions = chosenSet;
+               currentQuestionIndex = 0;
+               updateProgress();
+               therapistPanel.style.display = 'none';
+               messageElement.textContent = `已套用設定（共 ${chosenSet.length} 題），請先按「開啟麥克風及聲音權限」`;
+               return;
+           }
+           startPracticeSession(chosenSet);
+       });
+       /* ======================================================================== */
 
        /* ================= 治療師記錄頁邏輯（自動即日清除 + 逐筆刪除） ================= */
        function getTodayKey() {
@@ -1052,12 +1694,17 @@
            } catch (e) {}
        }
 
+       function formatCueTag(cuesUsed) {
+           if (!cuesUsed || cuesUsed.length === 0) return '';
+           return '(' + cuesUsed.map(c => CUE_LABELS[c] || c).join('→') + ')';
+       }
+
        function buildClinicalReportText() {
            const now = new Date();
            const dateStr = now.toLocaleDateString('zh-HK') + ' ' + now.toLocaleTimeString('zh-HK', {hour: '2-digit', minute:'2-digit'});
-           const total = activeQuestions.length;
+           const total = Math.max(1, activeQuestions.length);
            const indList = resultsRecord.filter(r => r.status === 'independent').map(r => r.word);
-           const cueList = resultsRecord.filter(r => r.status === 'cued').map(r => r.word);
+           const cueList = resultsRecord.filter(r => r.status === 'cued').map(r => `${r.word}${formatCueTag(r.cuesUsed)}`);
            const repOkList = resultsRecord.filter(r => r.status === 'repeat_success').map(r => r.word);
            const missList = resultsRecord.filter(r => r.status === 'repeat_missed').map(r => r.word);
 
@@ -1065,15 +1712,17 @@
            const totalPassRate = Math.round(((indList.length + cueList.length) / total) * 100);
            const pName = patientNameInput.value.trim();
            const notes = therapistNotesInput.value.trim();
+           const seqText = getActiveCueSequence().map(c => CUE_LABELS[c]).join('→') || '無提示（直接跟讀）';
 
            let report = `【命名訓練記錄｜類別：水果】\n`;
            if (pName) report += `訓練者：${pName}\n`;
            report += `日期時間：${dateStr}\n`;
-           report += `自主命名正確率：${indList.length}/${total} (${accRate}%)\n`;
-           report += `連提示總正確率：${indList.length + cueList.length}/${total} (${totalPassRate}%)\n`;
+           report += `參數設定：作答${appSettings.answerSec}秒｜提示：${seqText}\n`;
+           report += `自主命名正確率：${indList.length}/${activeQuestions.length} (${accRate}%)\n`;
+           report += `連提示總正確率：${indList.length + cueList.length}/${activeQuestions.length} (${totalPassRate}%)\n`;
            report += `----------------------------\n`;
            report += `• 自主答對：${indList.length ? indList.join('、') : '無'}\n`;
-           report += `• 音素提示後答對：${cueList.length ? cueList.join('、') : '無'}\n`;
+           report += `• 提示後答對：${cueList.length ? cueList.join('、') : '無'}\n`;
            report += `• 仿說跟讀成功：${repOkList.length ? repOkList.join('、') : '無'}\n`;
            report += `• 需再加強項目：${missList.length ? missList.join('、') : '無'}`;
            if (notes) report += `\n----------------------------\n臨床備註：${notes}`;
@@ -1126,6 +1775,12 @@
        }
 
        function openTherapistPanel(showCurrentSession = true) {
+           if (isPatientMode) return;
+           renderSettingsUI();
+           const hasWrong = resultsRecord.some(r => r.status !== 'independent');
+           selectWrongItemsBtn.style.display = hasWrong ? 'inline-block' : 'none';
+           exportWrongLinkBtn.style.display = (showCurrentSession && hasWrong) ? 'block' : 'none';
+
            currentSessionFields.style.display = showCurrentSession ? 'block' : 'none';
            if (showCurrentSession) {
                therapistAutoReport.textContent = buildClinicalReportText();
@@ -1136,6 +1791,7 @@
        }
 
        quickRecordsBtn.addEventListener('click', () => {
+           if (isPatientMode) return;
            const isCurrentlyOpen = therapistPanel.style.display === 'block';
            if (isCurrentlyOpen) {
                therapistPanel.style.display = 'none';
@@ -1146,6 +1802,7 @@
        });
 
        therapistToggleBtn.addEventListener('click', () => {
+           if (isPatientMode) return;
            const isHidden = therapistPanel.style.display === 'none' || therapistPanel.style.display === '';
            if (isHidden) {
                openTherapistPanel(true);
@@ -1233,7 +1890,10 @@
                } else if (item.status === 'cued') {
                    cuedCount++;
                    statusSpan.className = 'badge-cue';
-                   statusSpan.textContent = '💡 提示後答啱';
+                   const lastCue = item.cuesUsed && item.cuesUsed.length > 0
+                       ? CUE_LABELS[item.cuesUsed[item.cuesUsed.length - 1]]
+                       : '提示';
+                   statusSpan.textContent = `💡 ${lastCue}後答啱`;
                } else if (item.status === 'repeat_success') {
                    statusSpan.className = 'badge-repeat';
                    statusSpan.textContent = '🗣️ 跟讀答啱';
@@ -1266,17 +1926,22 @@
                reviewWrongButton.style.display = 'none';
            }
 
-           therapistToggleBtn.style.display = 'block';
-           therapistAutoReport.textContent = buildClinicalReportText();
+           if (!isPatientMode) {
+               therapistToggleBtn.style.display = 'block';
+               therapistAutoReport.textContent = buildClinicalReportText();
+           } else {
+               therapistToggleBtn.style.display = 'none';
+           }
        }
 
        function handleCompletion(){
            imageElement.style.display = 'none';
            cueButton.style.display = 'none';
+           hideChoiceOptions();
            setVisualStatus('hidden');
            releaseWakeLock();
 
-           const independentCount = resultsRecord.filter(item => item.status === 'independent').length;
+           const independentCount = resultsRecord.filter(r => r.status === 'independent').length;
            const isFullScore = (independentCount === activeQuestions.length);
 
            messageElement.textContent = isFullScore ? "太犀利喇！滿分完成練習！" : "做得非常好，完成練習喇！";
@@ -1313,7 +1978,7 @@
            moveToNextQuestion();
        }
 
-       startButton.addEventListener('click', () => startPracticeSession(allQuestions));
+       startButton.addEventListener('click', () => startPracticeSession(getConfiguredQuestionSet()));
 
        reviewWrongButton.addEventListener('click', () => {
            const wrongQuestions = resultsRecord
@@ -1339,7 +2004,15 @@
        });
 
        document.addEventListener('DOMContentLoaded', () => {
-           loadTodayRecords();
+           if (isPatientMode) {
+               quickRecordsBtn.style.display = 'none';
+               therapistPanel.style.display = 'none';
+               therapistToggleBtn.style.display = 'none';
+           } else {
+               renderSettingsUI();
+               loadTodayRecords();
+           }
+           activeQuestions = getConfiguredQuestionSet();
            updateProgress();
            preloadImages();
        });
