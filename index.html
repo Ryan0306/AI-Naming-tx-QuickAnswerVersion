@@ -100,13 +100,11 @@
            max-width:90%;
            height:auto;
            max-height:46vh;
-           background-color:#ffffff;
            border:5px solid #fff;
            box-shadow:0 4px 15px rgba(0,0,0,.1);
            border-radius:12px;
            margin:10px auto;
            display:block;
-           object-fit:contain;
            transition: border-color 0.3s ease, box-shadow 0.3s ease;
        }
        #item-image.listening-highlight {
@@ -598,6 +596,7 @@
                    <div class="setting-row">
                        <label class="setting-row-label" for="sel-cue-order">2. 提示出現順序：</label>
                        <select id="sel-cue-order" class="setting-select">
+                           <option value="semantic_choice_phonemic" selected>語意 → 選擇 → 單字（預設）</option>
                            <option value="phonemic_first">單字 → 語意 → 選擇</option>
                            <option value="semantic_first">語意 → 單字 → 選擇（由弱至強）</option>
                        </select>
@@ -692,6 +691,7 @@
    <script>
        const DEFAULT_ANSWER_SEC = 10;
        const DEFAULT_REPEAT_SEC = 8;
+       const DEFAULT_CUE_ORDER = 'semantic_choice_phonemic';
        const STORAGE_KEY = 'st_naming_fruit_records_v1';
        const SETTINGS_STORAGE_KEY = 'st_naming_fruit_settings_v2';
 
@@ -701,11 +701,10 @@
            choice: '選擇提示'
        };
 
-       // 精選白底單一實物公開圖庫網址（Wikimedia Commons 高清圖庫，無需本地儲存圖片檔）
        const allQuestions = [
            {
                word: "蘋果",
-               image: "https://commons.wikimedia.org/wiki/Special:FilePath/Red_Apple.jpg?width=800",
+               image: "蘋果.jpg",
                phonemic_cue: "蘋",
                semantic_cue: "呢種生果圓碌碌、紅卜卜，咬落爽脆清甜",
                choice_distractors: ["橙", "香蕉"],
@@ -713,7 +712,7 @@
            },
            {
                word: "香蕉",
-               image: "https://commons.wikimedia.org/wiki/Special:FilePath/Banana-Single.jpg?width=800",
+               image: "香蕉.jpg",
                phonemic_cue: "香",
                semantic_cue: "呢種生果黃色彎彎哋，要剝咗皮先食，軟熟香甜",
                choice_distractors: ["西瓜", "蘋果"],
@@ -721,7 +720,7 @@
            },
            {
                word: "芒果",
-               image: "https://commons.wikimedia.org/wiki/Special:FilePath/Mango_on_a_white_background.png?width=800",
+               image: "芒果.jpg",
                phonemic_cue: "芒",
                semantic_cue: "呢種生果黃色香甜多汁，入面有一粒大扁核",
                choice_distractors: ["奇異果", "士多啤梨"],
@@ -729,7 +728,7 @@
            },
            {
                word: "士多啤梨",
-               image: "https://commons.wikimedia.org/wiki/Special:FilePath/Strawberry_(transparent_background).png?width=800",
+               image: "士多啤梨.jpg",
                phonemic_cue: "士",
                semantic_cue: "呢種生果細細粒紅色，表面有好多細籽，酸酸甜甜",
                choice_distractors: ["西瓜", "芒果"],
@@ -737,7 +736,7 @@
            },
            {
                word: "奇異果",
-               image: "https://commons.wikimedia.org/wiki/Special:FilePath/Whole_kiwifruit_on_white_background.jpg?width=800",
+               image: "奇異果.jpg",
                phonemic_cue: "奇",
                semantic_cue: "呢種生果啡色毛茸茸，切開入面係綠色有黑籽",
                choice_distractors: ["蘋果", "香蕉"],
@@ -745,7 +744,7 @@
            },
            {
                word: "西瓜",
-               image: "https://commons.wikimedia.org/wiki/Special:FilePath/Watermelon-2.JPG?width=800",
+               image: "西瓜.jpg",
                phonemic_cue: "西",
                semantic_cue: "呢種生果好大個，外皮綠色有深色花紋，入面紅色好多汁",
                choice_distractors: ["士多啤梨", "橙"],
@@ -757,17 +756,29 @@
        let isPatientMode = false;
        let appSettings = {
            cues: ['phonemic', 'semantic', 'choice'],
-           order: 'phonemic_first',
+           order: DEFAULT_CUE_ORDER,
            trigger: 'auto',
            answerSec: DEFAULT_ANSWER_SEC,
            repeatSec: DEFAULT_REPEAT_SEC,
            selectedIndices: [0, 1, 2, 3, 4, 5]
        };
 
+       function normalizeCueOrder(orderValue) {
+           const validOrders = ['semantic_choice_phonemic', 'phonemic_first', 'semantic_first'];
+           return validOrders.includes(orderValue) ? orderValue : DEFAULT_CUE_ORDER;
+       }
+
        function getActiveCueSequence() {
-           const baseOrder = appSettings.order === 'semantic_first'
-               ? ['semantic', 'phonemic', 'choice']
-               : ['phonemic', 'semantic', 'choice'];
+           const order = normalizeCueOrder(appSettings.order);
+           let baseOrder;
+           if (order === 'phonemic_first') {
+               baseOrder = ['phonemic', 'semantic', 'choice'];
+           } else if (order === 'semantic_first') {
+               baseOrder = ['semantic', 'phonemic', 'choice'];
+           } else {
+               // 預設：語意 → 選擇 → 單字
+               baseOrder = ['semantic', 'choice', 'phonemic'];
+           }
            return baseOrder.filter(c => appSettings.cues.includes(c));
        }
 
@@ -783,13 +794,14 @@
                isPatientMode = true;
            }
 
-           const hasCustomParams = params.has('p') || params.has('c') || params.has('t') || params.has('a') || params.has('r') || params.has('i');
+           const hasCustomParams = params.has('p') || params.has('c') || params.has('o') || params.has('t') || params.has('a') || params.has('r') || params.has('i');
            if (!hasCustomParams) {
                if (!isPatientMode) {
                    try {
                        const saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || 'null');
                        if (saved && typeof saved === 'object') {
                            appSettings = { ...appSettings, ...saved };
+                           appSettings.order = normalizeCueOrder(appSettings.order);
                        }
                    } catch (e) {}
                }
@@ -804,13 +816,35 @@
                    const map = { p: 'phonemic', phonemic: 'phonemic', s: 'semantic', semantic: 'semantic', ch: 'choice', choice: 'choice' };
                    const parsedCues = cParam.split(',').map(k => map[k.trim()]).filter(Boolean);
                    appSettings.cues = parsedCues;
-                   if (parsedCues.indexOf('semantic') !== -1 && parsedCues.indexOf('phonemic') !== -1) {
-                       appSettings.order = parsedCues.indexOf('semantic') < parsedCues.indexOf('phonemic') ? 'semantic_first' : 'phonemic_first';
-                   } else if (parsedCues[0] === 'semantic') {
-                       appSettings.order = 'semantic_first';
-                   } else {
-                       appSettings.order = 'phonemic_first';
+                   if (!params.has('o')) {
+                       const sIdx = parsedCues.indexOf('semantic');
+                       const chIdx = parsedCues.indexOf('choice');
+                       const pIdx = parsedCues.indexOf('phonemic');
+                       if (sIdx !== -1 && chIdx !== -1 && pIdx !== -1 && sIdx < chIdx && chIdx < pIdx) {
+                           appSettings.order = 'semantic_choice_phonemic';
+                       } else if (sIdx !== -1 && pIdx !== -1 && sIdx < pIdx) {
+                           appSettings.order = 'semantic_first';
+                       } else if (pIdx !== -1 && (sIdx === -1 || pIdx < sIdx) && (chIdx === -1 || pIdx < chIdx)) {
+                           appSettings.order = 'phonemic_first';
+                       } else {
+                           appSettings.order = DEFAULT_CUE_ORDER;
+                       }
                    }
+               }
+           }
+
+           if (params.has('o')) {
+               const oParam = params.get('o').trim();
+               const orderMap = {
+                   scp: 'semantic_choice_phonemic',
+                   semantic_choice_phonemic: 'semantic_choice_phonemic',
+                   pf: 'phonemic_first',
+                   phonemic_first: 'phonemic_first',
+                   sf: 'semantic_first',
+                   semantic_first: 'semantic_first'
+               };
+               if (orderMap[oParam]) {
+                   appSettings.order = orderMap[oParam];
                }
            }
 
@@ -842,7 +876,13 @@
            const url = new URL(window.location.href.split('?')[0]);
            const seq = getActiveCueSequence();
            const codeMap = { phonemic: 'p', semantic: 's', choice: 'ch' };
+           const orderCodeMap = {
+               semantic_choice_phonemic: 'scp',
+               phonemic_first: 'pf',
+               semantic_first: 'sf'
+           };
            const cueParam = seq.length > 0 ? seq.map(c => codeMap[c]).join(',') : 'none';
+           const orderParam = orderCodeMap[normalizeCueOrder(appSettings.order)] || 'scp';
            const trigParam = appSettings.trigger === 'manual' ? 'm' : 'a';
            const indices = (overrideIndices && overrideIndices.length > 0)
                ? overrideIndices
@@ -850,6 +890,7 @@
 
            url.searchParams.set('p', '1');
            url.searchParams.set('c', cueParam);
+           url.searchParams.set('o', orderParam);
            url.searchParams.set('t', trigParam);
            url.searchParams.set('a', String(appSettings.answerSec));
            url.searchParams.set('r', String(appSettings.repeatSec));
@@ -1029,17 +1070,8 @@
        }
 
        function preloadImages() {
-           allQuestions.forEach(q => {
-               const img = new Image();
-               img.src = q.image;
-           });
+           allQuestions.forEach(q => { new Image().src = q.image; });
        }
-
-       imageElement.addEventListener('error', () => {
-           if (imageElement.style.display !== 'none') {
-               messageElement.textContent = "⚠️ 圖片載入中，請檢查網絡連線";
-           }
-       });
 
        async function requestWakeLock() {
            if ('wakeLock' in navigator) {
@@ -1541,7 +1573,7 @@
            chkCuePhonemic.checked = appSettings.cues.includes('phonemic');
            chkCueSemantic.checked = appSettings.cues.includes('semantic');
            chkCueChoice.checked = appSettings.cues.includes('choice');
-           selCueOrder.value = appSettings.order;
+           selCueOrder.value = normalizeCueOrder(appSettings.order);
            selCueTrigger.value = appSettings.trigger;
            selAnsSec.value = String(appSettings.answerSec);
            selRepSec.value = String(appSettings.repeatSec);
@@ -1567,7 +1599,7 @@
            if (chkCueSemantic.checked) cues.push('semantic');
            if (chkCueChoice.checked) cues.push('choice');
            appSettings.cues = cues;
-           appSettings.order = selCueOrder.value;
+           appSettings.order = normalizeCueOrder(selCueOrder.value);
            appSettings.trigger = selCueTrigger.value;
            appSettings.answerSec = parseInt(selAnsSec.value, 10) || DEFAULT_ANSWER_SEC;
            appSettings.repeatSec = parseInt(selRepSec.value, 10) || DEFAULT_REPEAT_SEC;
@@ -1607,7 +1639,7 @@
        resetSettingsBtn.addEventListener('click', () => {
            appSettings = {
                cues: ['phonemic', 'semantic', 'choice'],
-               order: 'phonemic_first',
+               order: DEFAULT_CUE_ORDER,
                trigger: 'auto',
                answerSec: DEFAULT_ANSWER_SEC,
                repeatSec: DEFAULT_REPEAT_SEC,
