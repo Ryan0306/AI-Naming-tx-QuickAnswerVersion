@@ -3,7 +3,7 @@
 <head>
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <title>命名練習：水果（搶答版）</title>
+   <title>命名練習：水果</title>
    <style>
        body{
            font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", Arial, sans-serif;
@@ -59,6 +59,50 @@
            opacity: 1;
            background-color: rgba(0, 0, 0, 0.05);
            color: #555;
+       }
+
+       /* 齒輪面板內嘅收音模式設定區塊 */
+       .therapist-mode-box {
+           background: #f8f9fa;
+           border: 1px solid #e2e6ea;
+           border-radius: 10px;
+           padding: 12px 14px;
+           margin-bottom: 14px;
+           display: flex;
+           justify-content: space-between;
+           align-items: center;
+           gap: 10px;
+           flex-wrap: wrap;
+       }
+       .therapist-mode-label {
+           font-weight: bold;
+           color: #333;
+           font-size: 1em;
+       }
+       #mode-toggle-btn {
+           padding: 8px 16px;
+           border-radius: 999px;
+           border: 1px solid #cbd5e1;
+           background: #ffffff;
+           color: #334155;
+           font-size: 0.98em;
+           font-weight: 600;
+           cursor: pointer;
+           transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+           touch-action: manipulation;
+       }
+       #mode-toggle-btn:hover {
+           background: #f1f5f9;
+       }
+       #mode-toggle-btn.is-on {
+           background: #e8f5e9;
+           border-color: #2e7d32;
+           color: #1b5e20;
+       }
+       #mode-toggle-btn.is-off {
+           background: #eef2ff;
+           border-color: #5c6bc0;
+           color: #283593;
        }
 
        h1{margin-bottom:12px;font-size:2em;}
@@ -435,6 +479,10 @@
                <span>📋 治療師訓練記錄頁</span>
                <button id="close-therapist-btn" class="btn-close-panel">✕ 關閉</button>
            </div>
+           <div class="therapist-mode-box">
+               <span class="therapist-mode-label">收音模式設定：</span>
+               <button id="mode-toggle-btn" type="button" class="btn-base is-off" aria-pressed="false">已關閉</button>
+           </div>
            <div id="current-session-fields">
                <div class="therapist-field">
                    <label for="patient-name">訓練者姓名 / 床號 / 院舍（選填）：</label>
@@ -477,8 +525,9 @@
    <script>
        const ANSWER_TIME_LIMIT_MS = 10000;
        const REPEAT_TIME_LIMIT_MS = 8000;
-       const STORAGE_KEY = 'st_naming_fruit_bargein_records_v1';
-       const ENABLE_BARGE_IN = true;
+       const STORAGE_KEY = 'st_naming_fruit_records_v1';
+       const MODE_STORAGE_KEY = 'st_naming_fruit_barge_in_mode_v1';
+       let ENABLE_BARGE_IN = false;
 
        const allQuestions = [
            {word:"蘋果",image:"蘋果.jpg",phonemic_cue:"蘋",correct_aliases:["蘋果"]},
@@ -1242,6 +1291,7 @@
        }
 
        function openTherapistPanel(showCurrentSession = true) {
+           syncModeToggleUI();
            currentSessionFields.style.display = showCurrentSession ? 'block' : 'none';
            if (showCurrentSession) {
                therapistAutoReport.textContent = buildClinicalReportText();
@@ -1467,7 +1517,71 @@
            setTimeout(moveToNextCue, 100);
        });
 
+       const modeToggleBtn = document.getElementById('mode-toggle-btn');
+
+       function loadSavedBargeInMode() {
+           try {
+               const saved = localStorage.getItem(MODE_STORAGE_KEY);
+               if (saved === 'true') return true;
+               if (saved === 'false') return false;
+           } catch (e) {}
+           return false;
+       }
+
+       function syncModeToggleUI() {
+           if (!modeToggleBtn) return;
+           if (ENABLE_BARGE_IN) {
+               modeToggleBtn.textContent = '已開啟';
+               modeToggleBtn.classList.remove('is-off');
+               modeToggleBtn.classList.add('is-on');
+               modeToggleBtn.setAttribute('aria-pressed', 'true');
+           } else {
+               modeToggleBtn.textContent = '已關閉';
+               modeToggleBtn.classList.remove('is-on');
+               modeToggleBtn.classList.add('is-off');
+               modeToggleBtn.setAttribute('aria-pressed', 'false');
+           }
+       }
+
+       function applyBargeInMode(nextEnabled) {
+           ENABLE_BARGE_IN = Boolean(nextEnabled);
+           try {
+               localStorage.setItem(MODE_STORAGE_KEY, String(ENABLE_BARGE_IN));
+           } catch (e) {}
+           syncModeToggleUI();
+
+           // 如果正在進行題目，安全重設辨識／播音並重新套用目前題目／提示／跟讀階段
+           const isInSession = (startButton.style.display === 'none' && permButton.style.display === 'none' && currentQuestionIndex >= 0 && currentQuestionIndex < activeQuestions.length);
+           if (isInSession && !correctAnswered) {
+               clearTimeout(timer);
+               clearTimeout(listenDelayTimer);
+               clearTimeout(speakFallbackTimer);
+               speakCancelToken++;
+               cleanResetRecognitionForHandoff();
+               try { if (synth && (synth.speaking || synth.pending)) synth.cancel(); } catch (e) {}
+               isSpeakingNow = false;
+               setVisualStatus('idle');
+
+               const q = activeQuestions[currentQuestionIndex];
+               if (isRepeatStage) {
+                   handleFinalAnswer(q.word);
+               } else if (currentCueLevel === 1) {
+                   startPromptListening(ANSWER_TIME_LIMIT_MS);
+               } else {
+                   loadQuestion(currentQuestionIndex);
+               }
+           }
+       }
+
+       if (modeToggleBtn) {
+           modeToggleBtn.addEventListener('click', () => {
+               applyBargeInMode(!ENABLE_BARGE_IN);
+           });
+       }
+
        document.addEventListener('DOMContentLoaded', () => {
+           ENABLE_BARGE_IN = loadSavedBargeInMode();
+           syncModeToggleUI();
            loadTodayRecords();
            updateProgress();
            preloadImages();
