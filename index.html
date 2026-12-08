@@ -3,7 +3,7 @@
 <head>
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <title>命名練習：水果</title>
+   <title>命名練習</title>
    <style>
        body{
            font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", Arial, sans-serif;
@@ -557,7 +557,7 @@
        <!-- 主頁低調設定按鈕：點擊可調整設定組合及查看訓練紀錄（病人專用連結會自動隱藏） -->
        <button id="quick-records-btn" title="練習設定與訓練記錄" aria-label="練習設定與訓練記錄">⚙️</button>
 
-       <h1>命名練習：水果</h1>
+       <h1 id="page-title">命名練習：水果</h1>
        <div id="status-badge" class="status-idle">準備中...</div>
        <img id="item-image" src="" alt="目標物品圖片" style="display:none">
        <button id="cue-button" class="btn-base" style="display:none">提示</button>
@@ -584,6 +584,16 @@
                </div>
 
                <div class="setting-row">
+                   <label class="setting-row-label" for="sel-category">0. 練習類別：</label>
+                   <select id="sel-category" class="setting-select">
+                       <option value="fruit" selected>水果</option>
+                       <option value="vegetable">蔬菜</option>
+                       <option value="animal">動物</option>
+                       <option value="daily">日常用品</option>
+                   </select>
+               </div>
+
+               <div class="setting-row">
                    <span class="setting-row-label">1. 啟用提示類型（可自由配搭）：</span>
                    <div class="chip-group">
                        <label class="check-chip"><input type="checkbox" id="chk-cue-phonemic" checked> 單字提示（首字音素）</label>
@@ -594,11 +604,11 @@
 
                <div class="setting-grid-2">
                    <div class="setting-row">
-                       <label class="setting-row-label" for="sel-cue-order">2. 提示出現順序：</label>
+                       <label class="setting-row-label" for="sel-cue-order">2. </label>
                        <select id="sel-cue-order" class="setting-select">
                            <option value="semantic_choice_phonemic" selected>語意 → 選擇 → 單字（預設）</option>
                            <option value="phonemic_first">單字 → 語意 → 選擇</option>
-                           <option value="semantic_first">語意 → 單字 → 選擇（由弱至強）</option>
+                           <option value="semantic_first">語意 → 單字 → 選擇</option>
                        </select>
                    </div>
                    <div class="setting-row">
@@ -701,60 +711,237 @@
            choice: '選擇提示'
        };
 
-       const allQuestions = [
-           {
-               word: "蘋果",
-               image: "蘋果.jpg",
-               phonemic_cue: "蘋",
-               semantic_cue: "呢種生果圓碌碌、紅卜卜，咬落爽脆清甜",
-               choice_distractors: ["橙", "香蕉"],
-               correct_aliases: ["蘋果"]
+       const questionBanks = {
+           fruit: {
+               label: "水果",
+               items: [
+                   {
+                       word: "蘋果",
+                       image: "蘋果.jpg",
+                       phonemic_cue: "蘋",
+                       semantic_cue: "呢種生果圓碌碌、紅卜卜，咬落爽脆清甜",
+                       choice_distractors: ["橙", "香蕉"],
+                       correct_aliases: ["蘋果"]
+                   },
+                   {
+                       word: "香蕉",
+                       image: "香蕉.jpg",
+                       phonemic_cue: "香",
+                       semantic_cue: "呢種生果黃色彎彎哋，要剝咗皮先食，軟熟香甜",
+                       choice_distractors: ["西瓜", "蘋果"],
+                       correct_aliases: ["香蕉", "蕉"]
+                   },
+                   {
+                       word: "芒果",
+                       image: "芒果.jpg",
+                       phonemic_cue: "芒",
+                       semantic_cue: "呢種生果黃色香甜多汁，入面有一粒大扁核",
+                       choice_distractors: ["奇異果", "士多啤梨"],
+                       correct_aliases: ["芒果", "芒"]
+                   },
+                   {
+                       word: "士多啤梨",
+                       image: "士多啤梨.jpg",
+                       phonemic_cue: "士",
+                       semantic_cue: "呢種生果細細粒紅色，表面有好多細籽，酸酸甜甜",
+                       choice_distractors: ["西瓜", "芒果"],
+                       correct_aliases: ["士多啤梨", "草莓"]
+                   },
+                   {
+                       word: "奇異果",
+                       image: "奇異果.jpg",
+                       phonemic_cue: "奇",
+                       semantic_cue: "呢種生果啡色毛茸茸，切開入面係綠色有黑籽",
+                       choice_distractors: ["蘋果", "香蕉"],
+                       correct_aliases: ["奇異果", "獼猴桃"]
+                   },
+                   {
+                       word: "西瓜",
+                       image: "西瓜.jpg",
+                       phonemic_cue: "西",
+                       semantic_cue: "呢種生果好大個，外皮綠色有深色花紋，入面紅色好多汁",
+                       choice_distractors: ["士多啤梨", "橙"],
+                       correct_aliases: ["西瓜"]
+                   }
+               ]
            },
-           {
-               word: "香蕉",
-               image: "香蕉.jpg",
-               phonemic_cue: "香",
-               semantic_cue: "呢種生果黃色彎彎哋，要剝咗皮先食，軟熟香甜",
-               choice_distractors: ["西瓜", "蘋果"],
-               correct_aliases: ["香蕉", "蕉"]
+           vegetable: {
+               label: "蔬菜",
+               items: [
+                   {
+                       word: "番茄",
+                       image: "番茄.jpg",
+                       phonemic_cue: "番",
+                       semantic_cue: "呢種蔬菜圓圓哋、紅卜卜，可以生食或者煮湯，酸酸甜甜",
+                       choice_distractors: ["青瓜", "薯仔"],
+                       correct_aliases: ["番茄", "蕃茄"]
+                   },
+                   {
+                       word: "紅蘿蔔",
+                       image: "紅蘿蔔.jpg",
+                       phonemic_cue: "紅",
+                       semantic_cue: "呢種蔬菜橙紅色、長條形，對眼睛好，爽脆清甜",
+                       choice_distractors: ["粟米", "西蘭花"],
+                       correct_aliases: ["紅蘿蔔", "蘿蔔"]
+                   },
+                   {
+                       word: "西蘭花",
+                       image: "西蘭花.jpg",
+                       phonemic_cue: "西",
+                       semantic_cue: "呢種蔬菜頂部好似一棵細細粒綠色嘅樹仔，營養好豐富",
+                       choice_distractors: ["白菜", "番茄"],
+                       correct_aliases: ["西蘭花", "西兰花"]
+                   },
+                   {
+                       word: "粟米",
+                       image: "粟米.jpg",
+                       phonemic_cue: "粟",
+                       semantic_cue: "呢種蔬菜黃色一粒粒排齊喺條芯度，食落香甜多汁",
+                       choice_distractors: ["紅蘿蔔", "青瓜"],
+                       correct_aliases: ["粟米", "玉米"]
+                   },
+                   {
+                       word: "薯仔",
+                       image: "薯仔.jpg",
+                       phonemic_cue: "薯",
+                       semantic_cue: "呢種蔬菜啡色皮、入面淡黃色，可以整薯蓉或者薯條",
+                       choice_distractors: ["番茄", "白菜"],
+                       correct_aliases: ["薯仔", "馬鈴薯"]
+                   },
+                   {
+                       word: "青瓜",
+                       image: "青瓜.jpg",
+                       phonemic_cue: "青",
+                       semantic_cue: "呢種蔬菜幼長綠色，表皮有少少粒粒，咬落好爽口清涼",
+                       choice_distractors: ["粟米", "西蘭花"],
+                       correct_aliases: ["青瓜", "黃瓜"]
+                   }
+               ]
            },
-           {
-               word: "芒果",
-               image: "芒果.jpg",
-               phonemic_cue: "芒",
-               semantic_cue: "呢種生果黃色香甜多汁，入面有一粒大扁核",
-               choice_distractors: ["奇異果", "士多啤梨"],
-               correct_aliases: ["芒果", "芒"]
+           animal: {
+               label: "動物",
+               items: [
+                   {
+                       word: "貓",
+                       image: "貓.jpg",
+                       phonemic_cue: "貓",
+                       semantic_cue: "呢種小動物鍾意捉老鼠，行路靜悄悄，叫聲係「喵」",
+                       choice_distractors: ["狗", "兔仔"],
+                       correct_aliases: ["貓", "貓仔"]
+                   },
+                   {
+                       word: "狗",
+                       image: "狗.jpg",
+                       phonemic_cue: "狗",
+                       semantic_cue: "呢種動物係人類好朋友，對主人好忠心，叫聲係「汪汪」",
+                       choice_distractors: ["貓", "馬騮"],
+                       correct_aliases: ["狗", "狗仔"]
+                   },
+                   {
+                       word: "兔仔",
+                       image: "兔仔.jpg",
+                       phonemic_cue: "兔",
+                       semantic_cue: "呢種小動物有一對長耳朵同短尾巴，鍾意跳嚟跳去同食紅蘿蔔",
+                       choice_distractors: ["雀仔", "貓"],
+                       correct_aliases: ["兔仔", "兔子"]
+                   },
+                   {
+                       word: "雀仔",
+                       image: "雀仔.jpg",
+                       phonemic_cue: "雀",
+                       semantic_cue: "呢種動物有羽毛同翼，識得喺天上飛，朝早會吱吱喳喳唱歌",
+                       choice_distractors: ["魚", "狗"],
+                       correct_aliases: ["雀仔", "鳥"]
+                   },
+                   {
+                       word: "魚",
+                       image: "魚.jpg",
+                       phonemic_cue: "魚",
+                       semantic_cue: "呢種動物住喺水入面，有魚鰭同尾巴，識得游水但冇腳",
+                       choice_distractors: ["雀仔", "兔仔"],
+                       correct_aliases: ["魚", "魚仔"]
+                   },
+                   {
+                       word: "馬騮",
+                       image: "馬騮.jpg",
+                       phonemic_cue: "馬",
+                       semantic_cue: "呢種動物好活潑精靈，識得爬樹同盪來盪去，最鍾意食香蕉",
+                       choice_distractors: ["狗", "魚"],
+                       correct_aliases: ["馬騮", "猴子"]
+                   }
+               ]
            },
-           {
-               word: "士多啤梨",
-               image: "士多啤梨.jpg",
-               phonemic_cue: "士",
-               semantic_cue: "呢種生果細細粒紅色，表面有好多細籽，酸酸甜甜",
-               choice_distractors: ["西瓜", "芒果"],
-               correct_aliases: ["士多啤梨", "草莓"]
-           },
-           {
-               word: "奇異果",
-               image: "奇異果.jpg",
-               phonemic_cue: "奇",
-               semantic_cue: "呢種生果啡色毛茸茸，切開入面係綠色有黑籽",
-               choice_distractors: ["蘋果", "香蕉"],
-               correct_aliases: ["奇異果", "獼猴桃"]
-           },
-           {
-               word: "西瓜",
-               image: "西瓜.jpg",
-               phonemic_cue: "西",
-               semantic_cue: "呢種生果好大個，外皮綠色有深色花紋，入面紅色好多汁",
-               choice_distractors: ["士多啤梨", "橙"],
-               correct_aliases: ["西瓜"]
+           daily: {
+               label: "日常用品",
+               items: [
+                   {
+                       word: "牙刷",
+                       image: "牙刷.jpg",
+                       phonemic_cue: "牙",
+                       semantic_cue: "呢樣日常用品朝晚都會用，配合牙膏幫我哋清潔牙齒",
+                       choice_distractors: ["毛巾", "梳"],
+                       correct_aliases: ["牙刷"]
+                   },
+                   {
+                       word: "毛巾",
+                       image: "毛巾.jpg",
+                       phonemic_cue: "毛",
+                       semantic_cue: "呢樣日常用品質地柔軟吸晒水，洗完面或者沖完涼用嚟抹乾身",
+                       choice_distractors: ["杯", "牙刷"],
+                       correct_aliases: ["毛巾"]
+                   },
+                   {
+                       word: "杯",
+                       image: "杯.jpg",
+                       phonemic_cue: "杯",
+                       semantic_cue: "呢樣日常用品可以裝水、茶或者牛奶，飲嘢嗰陣成日用到",
+                       choice_distractors: ["遮", "匙羹"],
+                       correct_aliases: ["杯", "水杯"]
+                   },
+                   {
+                       word: "匙羹",
+                       image: "匙羹.jpg",
+                       phonemic_cue: "匙",
+                       semantic_cue: "呢樣餐具前面凹入去，食飯或者飲湯嗰陣用嚟舀嘢食",
+                       choice_distractors: ["梳", "杯"],
+                       correct_aliases: ["匙羹", "羹"]
+                   },
+                   {
+                       word: "遮",
+                       image: "遮.jpg",
+                       phonemic_cue: "遮",
+                       semantic_cue: "呢樣用品落雨或者猛太陽嗰陣會拎出街，撐開可以遮風擋雨",
+                       choice_distractors: ["毛巾", "牙刷"],
+                       correct_aliases: ["遮", "雨傘"]
+                   },
+                   {
+                       word: "梳",
+                       image: "梳.jpg",
+                       phonemic_cue: "梳",
+                       semantic_cue: "呢樣日常用品有一排排齒，朝早起身用嚟梳理頭髮令佢整齊",
+                       choice_distractors: ["匙羹", "遮"],
+                       correct_aliases: ["梳", "梳子"]
+                   }
+               ]
            }
-       ];
+       };
+
+       function normalizeCategory(cat) {
+           return Object.prototype.hasOwnProperty.call(questionBanks, cat) ? cat : 'fruit';
+       }
+
+       function getCategoryBank(cat = appSettings.category) {
+           return questionBanks[normalizeCategory(cat)];
+       }
+
+       function getAllQuestionsForCategory(cat = appSettings.category) {
+           return getCategoryBank(cat).items;
+       }
 
        /* ================= 練習設定組合（支援 URL 參數匯出 Patient Link） ================= */
        let isPatientMode = false;
        let appSettings = {
+           category: 'fruit',
            cues: ['phonemic', 'semantic', 'choice'],
            order: DEFAULT_CUE_ORDER,
            trigger: 'auto',
@@ -783,9 +970,18 @@
        }
 
        function getConfiguredQuestionSet() {
-           const indices = (appSettings.selectedIndices || []).filter(i => i >= 0 && i < allQuestions.length);
-           if (indices.length === 0) return [...allQuestions];
-           return indices.map(i => allQuestions[i]);
+           const pool = getAllQuestionsForCategory(appSettings.category);
+           const indices = (appSettings.selectedIndices || []).filter(i => i >= 0 && i < pool.length);
+           if (indices.length === 0) return [...pool];
+           return indices.map(i => pool[i]);
+       }
+
+       function syncCategoryHeader() {
+           const bank = getCategoryBank(appSettings.category);
+           const titleText = `命名練習：${bank.label}`;
+           document.title = titleText;
+           const h1El = document.getElementById('page-title');
+           if (h1El) h1El.textContent = titleText;
        }
 
        function parseSettingsFromUrl() {
@@ -794,18 +990,35 @@
                isPatientMode = true;
            }
 
-           const hasCustomParams = params.has('p') || params.has('c') || params.has('o') || params.has('t') || params.has('a') || params.has('r') || params.has('i');
+           const hasCustomParams = params.has('p') || params.has('cat') || params.has('c') || params.has('o') || params.has('t') || params.has('a') || params.has('r') || params.has('i');
            if (!hasCustomParams) {
                if (!isPatientMode) {
                    try {
                        const saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || 'null');
                        if (saved && typeof saved === 'object') {
                            appSettings = { ...appSettings, ...saved };
+                           appSettings.category = normalizeCategory(appSettings.category);
                            appSettings.order = normalizeCueOrder(appSettings.order);
+                           const poolLen = getAllQuestionsForCategory(appSettings.category).length;
+                           appSettings.selectedIndices = (appSettings.selectedIndices || []).filter(n => n >= 0 && n < poolLen);
+                           if (appSettings.selectedIndices.length === 0) {
+                               appSettings.selectedIndices = Array.from({ length: poolLen }, (_, i) => i);
+                           }
                        }
                    } catch (e) {}
                }
                return;
+           }
+
+           if (params.has('cat')) {
+               const catMap = {
+                   fruit: 'fruit', f: 'fruit',
+                   vegetable: 'vegetable', veg: 'vegetable', v: 'vegetable',
+                   animal: 'animal', a_cat: 'animal', an: 'animal',
+                   daily: 'daily', d: 'daily'
+               };
+               const rawCat = params.get('cat').trim().toLowerCase();
+               appSettings.category = normalizeCategory(catMap[rawCat] || rawCat);
            }
 
            if (params.has('c')) {
@@ -862,13 +1075,18 @@
                if (r >= 3 && r <= 60) appSettings.repeatSec = r;
            }
 
+           const poolLen = getAllQuestionsForCategory(appSettings.category).length;
            if (params.has('i')) {
                const idxs = params.get('i').split(',')
                    .map(s => parseInt(s.trim(), 10))
-                   .filter(n => !isNaN(n) && n >= 0 && n < allQuestions.length);
+                   .filter(n => !isNaN(n) && n >= 0 && n < poolLen);
                if (idxs.length > 0) {
                    appSettings.selectedIndices = Array.from(new Set(idxs));
+               } else {
+                   appSettings.selectedIndices = Array.from({ length: poolLen }, (_, i) => i);
                }
+           } else {
+               appSettings.selectedIndices = Array.from({ length: poolLen }, (_, i) => i);
            }
        }
 
@@ -881,14 +1099,17 @@
                phonemic_first: 'pf',
                semantic_first: 'sf'
            };
+           const poolLen = getAllQuestionsForCategory(appSettings.category).length;
+           const defaultIndices = Array.from({ length: poolLen }, (_, i) => i);
            const cueParam = seq.length > 0 ? seq.map(c => codeMap[c]).join(',') : 'none';
            const orderParam = orderCodeMap[normalizeCueOrder(appSettings.order)] || 'scp';
            const trigParam = appSettings.trigger === 'manual' ? 'm' : 'a';
            const indices = (overrideIndices && overrideIndices.length > 0)
                ? overrideIndices
-               : (appSettings.selectedIndices.length > 0 ? appSettings.selectedIndices : [0, 1, 2, 3, 4, 5]);
+               : (appSettings.selectedIndices.length > 0 ? appSettings.selectedIndices : defaultIndices);
 
            url.searchParams.set('p', '1');
+           url.searchParams.set('cat', normalizeCategory(appSettings.category));
            url.searchParams.set('c', cueParam);
            url.searchParams.set('o', orderParam);
            url.searchParams.set('t', trigParam);
@@ -949,6 +1170,7 @@
        const synth = window.speechSynthesis || null;
 
        // 設定面板元素
+       const selCategory = document.getElementById('sel-category');
        const chkCuePhonemic = document.getElementById('chk-cue-phonemic');
        const chkCueSemantic = document.getElementById('chk-cue-semantic');
        const chkCueChoice = document.getElementById('chk-cue-choice');
@@ -1070,7 +1292,7 @@
        }
 
        function preloadImages() {
-           allQuestions.forEach(q => { new Image().src = q.image; });
+           Object.values(questionBanks).forEach(bank => bank.items.forEach(q => { new Image().src = q.image; }));
        }
 
        async function requestWakeLock() {
@@ -1570,6 +1792,11 @@
 
        /* ================= 設定組合同步與匯出病人專用連結 ================= */
        function renderSettingsUI() {
+           appSettings.category = normalizeCategory(appSettings.category);
+           const pool = getAllQuestionsForCategory(appSettings.category);
+           selCategory.value = appSettings.category;
+           syncCategoryHeader();
+
            chkCuePhonemic.checked = appSettings.cues.includes('phonemic');
            chkCueSemantic.checked = appSettings.cues.includes('semantic');
            chkCueChoice.checked = appSettings.cues.includes('choice');
@@ -1579,7 +1806,7 @@
            selRepSec.value = String(appSettings.repeatSec);
 
            itemCheckboxGroup.innerHTML = '';
-           allQuestions.forEach((q, idx) => {
+           pool.forEach((q, idx) => {
                const label = document.createElement('label');
                label.className = 'check-chip';
                const cb = document.createElement('input');
@@ -1594,6 +1821,9 @@
        }
 
        function readSettingsFromUI() {
+           appSettings.category = normalizeCategory(selCategory.value);
+           syncCategoryHeader();
+
            const cues = [];
            if (chkCuePhonemic.checked) cues.push('phonemic');
            if (chkCueSemantic.checked) cues.push('semantic');
@@ -1614,20 +1844,33 @@
            }
        }
 
+       selCategory.addEventListener('change', () => {
+           appSettings.category = normalizeCategory(selCategory.value);
+           const poolLen = getAllQuestionsForCategory(appSettings.category).length;
+           appSettings.selectedIndices = Array.from({ length: poolLen }, (_, i) => i);
+           renderSettingsUI();
+           readSettingsFromUI();
+           activeQuestions = getConfiguredQuestionSet();
+           currentQuestionIndex = 0;
+           updateProgress();
+       });
+
        [chkCuePhonemic, chkCueSemantic, chkCueChoice, selCueOrder, selCueTrigger, selAnsSec, selRepSec].forEach(el => {
            el.addEventListener('change', readSettingsFromUI);
        });
 
        selectAllItemsBtn.addEventListener('click', () => {
-           appSettings.selectedIndices = [0, 1, 2, 3, 4, 5];
+           const poolLen = getAllQuestionsForCategory(appSettings.category).length;
+           appSettings.selectedIndices = Array.from({ length: poolLen }, (_, i) => i);
            renderSettingsUI();
            readSettingsFromUI();
        });
 
        selectWrongItemsBtn.addEventListener('click', () => {
+           const pool = getAllQuestionsForCategory(appSettings.category);
            const wrongIndices = resultsRecord
                .filter(r => r.status !== 'independent')
-               .map(r => allQuestions.findIndex(q => q.word === r.question.word))
+               .map(r => pool.findIndex(q => q.word === r.question.word))
                .filter(idx => idx !== -1);
            if (wrongIndices.length > 0) {
                appSettings.selectedIndices = wrongIndices;
@@ -1637,13 +1880,16 @@
        });
 
        resetSettingsBtn.addEventListener('click', () => {
+           const currentCat = normalizeCategory(appSettings.category);
+           const poolLen = getAllQuestionsForCategory(currentCat).length;
            appSettings = {
+               category: currentCat,
                cues: ['phonemic', 'semantic', 'choice'],
                order: DEFAULT_CUE_ORDER,
                trigger: 'auto',
                answerSec: DEFAULT_ANSWER_SEC,
                repeatSec: DEFAULT_REPEAT_SEC,
-               selectedIndices: [0, 1, 2, 3, 4, 5]
+               selectedIndices: Array.from({ length: poolLen }, (_, i) => i)
            };
            renderSettingsUI();
            readSettingsFromUI();
@@ -1681,9 +1927,10 @@
 
        exportWrongLinkBtn.addEventListener('click', () => {
            readSettingsFromUI();
+           const pool = getAllQuestionsForCategory(appSettings.category);
            const wrongIndices = resultsRecord
                .filter(r => r.status !== 'independent')
-               .map(r => allQuestions.findIndex(q => q.word === r.question.word))
+               .map(r => pool.findIndex(q => q.word === r.question.word))
                .filter(idx => idx !== -1);
            if (wrongIndices.length === 0) return;
            const shareUrl = buildPatientShareUrl(wrongIndices);
@@ -1692,17 +1939,22 @@
 
        applyStartBtn.addEventListener('click', () => {
            readSettingsFromUI();
+           const bank = getCategoryBank(appSettings.category);
            if (appSettings.selectedIndices.length === 0) {
-               alert('請最少揀選 1 題水果項目。');
+               alert(`請最少揀選 1 題${bank.label}項目。`);
                return;
            }
            const chosenSet = getConfiguredQuestionSet();
+           activeQuestions = chosenSet;
+           currentQuestionIndex = 0;
+           updateProgress();
+           therapistPanel.style.display = 'none';
+           summaryContainer.style.display = 'none';
+
            if (permButton.style.display !== 'none') {
-               activeQuestions = chosenSet;
-               currentQuestionIndex = 0;
-               updateProgress();
-               therapistPanel.style.display = 'none';
-               messageElement.textContent = `已套用設定（共 ${chosenSet.length} 題），請先按「開啟麥克風及聲音權限」`;
+               permButton.style.display = 'block';
+               startButton.style.display = 'none';
+               messageElement.textContent = `已套用「${bank.label}」設定（共 ${chosenSet.length} 題），請先按「開啟麥克風及聲音權限」`;
                return;
            }
            startPracticeSession(chosenSet);
@@ -1758,7 +2010,7 @@
            const notes = therapistNotesInput.value.trim();
            const seqText = getActiveCueSequence().map(c => CUE_LABELS[c]).join('→') || '無提示（直接跟讀）';
 
-           let report = `【命名訓練記錄｜類別：水果】\n`;
+           let report = `【命名訓練記錄｜類別：${getCategoryBank(appSettings.category).label}】\n`;
            if (pName) report += `訓練者：${pName}\n`;
            report += `日期時間：${dateStr}\n`;
            report += `參數設定：作答${appSettings.answerSec}秒｜提示：${seqText}\n`;
@@ -2048,17 +2300,25 @@
        });
 
        document.addEventListener('DOMContentLoaded', () => {
+           activeQuestions = getConfiguredQuestionSet();
+           syncCategoryHeader();
+           updateProgress();
+           preloadImages();
+
            if (isPatientMode) {
                quickRecordsBtn.style.display = 'none';
                therapistPanel.style.display = 'none';
                therapistToggleBtn.style.display = 'none';
+               permButton.style.display = 'block';
+               messageElement.textContent = "開啟麥克風及聲音權限";
            } else {
                renderSettingsUI();
                loadTodayRecords();
+               permButton.style.display = 'none';
+               startButton.style.display = 'none';
+               messageElement.textContent = "請先完成練習設定，再按「套用設定並開始練習」";
+               openTherapistPanel(false);
            }
-           activeQuestions = getConfiguredQuestionSet();
-           updateProgress();
-           preloadImages();
        });
    </script>
 </body>
