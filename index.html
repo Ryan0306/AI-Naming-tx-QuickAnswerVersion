@@ -548,6 +548,29 @@
            color:#333;
            pointer-events:none;
        }
+       /* 語音辨識降級手動備用列（僅於設定啟用或裝置不支援語音辨識時顯示） */
+       #manual-speech-fallback-bar {
+           display: none;
+           flex-wrap: wrap;
+           justify-content: center;
+           gap: 10px;
+           margin: 8px 0 12px 0;
+           width: 100%;
+       }
+       .fallback-action-btn {
+           background: #475569;
+           color: #fff;
+           border: none;
+           border-radius: 10px;
+           padding: 10px 18px;
+           font-size: clamp(1rem, 3.6vw, 1.15rem);
+           font-weight: bold;
+           cursor: pointer;
+           touch-action: manipulation;
+       }
+       .fallback-action-btn:hover { background: #334155; }
+       .fallback-correct-btn { background: #16a34a; }
+       .fallback-correct-btn:hover { background: #15803d; }
    </style>
 </head>
 <body>
@@ -563,6 +586,7 @@
        <button id="cue-button" class="btn-base" style="display:none">提示</button>
        <div id="message">開啟麥克風及聲音權限</div>
        <div id="choice-options-container"></div>
+       <div id="manual-speech-fallback-bar"></div>
        
        <div id="summary-container">
            <div class="summary-header" id="summary-score">練習記錄</div>
@@ -616,6 +640,14 @@
                        <select id="sel-cue-trigger" class="setting-select">
                            <option value="auto">自動漸進（超時自動出下一級）</option>
                            <option value="manual">手動提示（超時直接跟讀）</option>
+                       </select>
+                   </div>
+                   <div class="setting-row">
+                       <label class="setting-row-label" for="sel-speech-fallback">3b. 語音辨識備用掣（病人連結）：</label>
+                       <select id="sel-speech-fallback" class="setting-select">
+                           <option value="auto" selected>自動（僅不支援語音裝置顯示）</option>
+                           <option value="always">強制顯示（裝置唔支援語音時用）</option>
+                           <option value="off">關閉備用掣</option>
                        </select>
                    </div>
                </div>
@@ -938,6 +970,25 @@
            return getCategoryBank(cat).items;
        }
 
+       /* ================= 安全儲存封裝（支援無痕 / 受限環境降級） ================= */
+       const memoryStorage = {};
+       function safeStorageGet(key) {
+           try {
+               if (window.localStorage) {
+                   return window.localStorage.getItem(key);
+               }
+           } catch (e) {}
+           return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+       }
+       function safeStorageSet(key, val) {
+           memoryStorage[key] = String(val);
+           try {
+               if (window.localStorage) {
+                   window.localStorage.setItem(key, String(val));
+               }
+           } catch (e) {}
+       }
+
        /* ================= 練習設定組合（支援 URL 參數匯出 Patient Link） ================= */
        let isPatientMode = false;
        let appSettings = {
@@ -945,6 +996,8 @@
            cues: ['phonemic', 'semantic', 'choice'],
            order: DEFAULT_CUE_ORDER,
            trigger: 'auto',
+               speechFallback: 'auto',
+           speechFallback: 'auto', // 'auto' | 'always' | 'off'
            answerSec: DEFAULT_ANSWER_SEC,
            repeatSec: DEFAULT_REPEAT_SEC,
            selectedIndices: [0, 1, 2, 3, 4, 5]
@@ -990,11 +1043,11 @@
                isPatientMode = true;
            }
 
-           const hasCustomParams = params.has('p') || params.has('cat') || params.has('c') || params.has('o') || params.has('t') || params.has('a') || params.has('r') || params.has('i');
+           const hasCustomParams = params.has('p') || params.has('cat') || params.has('c') || params.has('o') || params.has('t') || params.has('fb') || params.has('a') || params.has('r') || params.has('i');
            if (!hasCustomParams) {
                if (!isPatientMode) {
                    try {
-                       const saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || 'null');
+                       const saved = JSON.parse(safeStorageGet(SETTINGS_STORAGE_KEY) || 'null');
                        if (saved && typeof saved === 'object') {
                            appSettings = { ...appSettings, ...saved };
                            appSettings.category = normalizeCategory(appSettings.category);
@@ -1065,6 +1118,17 @@
                appSettings.trigger = (params.get('t') === 'm' || params.get('t') === 'manual') ? 'manual' : 'auto';
            }
 
+           if (params.has('fb')) {
+               const fbParam = params.get('fb').trim().toLowerCase();
+               if (fbParam === '1' || fbParam === 'always' || fbParam === 'on') {
+                   appSettings.speechFallback = 'always';
+               } else if (fbParam === '0' || fbParam === 'off' || fbParam === 'none') {
+                   appSettings.speechFallback = 'off';
+               } else {
+                   appSettings.speechFallback = 'auto';
+               }
+           }
+
            if (params.has('a')) {
                const a = parseInt(params.get('a'), 10);
                if (a >= 3 && a <= 60) appSettings.answerSec = a;
@@ -1104,6 +1168,8 @@
            const cueParam = seq.length > 0 ? seq.map(c => codeMap[c]).join(',') : 'none';
            const orderParam = orderCodeMap[normalizeCueOrder(appSettings.order)] || 'scp';
            const trigParam = appSettings.trigger === 'manual' ? 'm' : 'a';
+           const fbMap = { auto: 'auto', always: 'always', off: 'off' };
+           const fbParam = fbMap[appSettings.speechFallback] || 'auto';
            const indices = (overrideIndices && overrideIndices.length > 0)
                ? overrideIndices
                : (appSettings.selectedIndices.length > 0 ? appSettings.selectedIndices : defaultIndices);
@@ -1113,6 +1179,7 @@
            url.searchParams.set('c', cueParam);
            url.searchParams.set('o', orderParam);
            url.searchParams.set('t', trigParam);
+           url.searchParams.set('fb', fbParam);
            url.searchParams.set('a', String(appSettings.answerSec));
            url.searchParams.set('r', String(appSettings.repeatSec));
            url.searchParams.set('i', indices.join(','));
@@ -1176,6 +1243,8 @@
        const chkCueChoice = document.getElementById('chk-cue-choice');
        const selCueOrder = document.getElementById('sel-cue-order');
        const selCueTrigger = document.getElementById('sel-cue-trigger');
+       const selSpeechFallback = document.getElementById('sel-speech-fallback');
+       const manualFallbackBar = document.getElementById('manual-speech-fallback-bar');
        const selAnsSec = document.getElementById('sel-ans-sec');
        const selRepSec = document.getElementById('sel-rep-sec');
        const itemCheckboxGroup = document.getElementById('item-checkbox-group');
@@ -1319,12 +1388,22 @@
        function loadBestCantoneseVoice() {
            if (!synth) return;
            try {
-               const hkVoices = synth.getVoices().filter(v => v.lang.toLowerCase().includes('zh-hk') || v.lang.toLowerCase().includes('yue'));
-               if (hkVoices.length > 0) {
+               const voices = synth.getVoices() || [];
+               const hkVoices = voices.filter(v => {
+                   const lang = (v.lang || '').toLowerCase();
+                   return lang.includes('zh-hk') || lang.includes('yue');
+               });
+               const fallbackVoices = hkVoices.length > 0
+                   ? hkVoices
+                   : voices.filter(v => {
+                       const lang = (v.lang || '').toLowerCase();
+                       return lang.includes('zh-tw') || lang.includes('zh');
+                   });
+               if (fallbackVoices.length > 0) {
                    preferredVoice =
-                       hkVoices.find(v => /enhanced|premium|natural/i.test(v.name)) ||
-                       hkVoices.find(v => /sinji/i.test(v.name)) ||
-                       hkVoices[0];
+                       fallbackVoices.find(v => /enhanced|premium|natural/i.test(v.name)) ||
+                       fallbackVoices.find(v => /sinji/i.test(v.name)) ||
+                       fallbackVoices[0];
                }
            } catch (e) {}
        }
@@ -1345,13 +1424,96 @@
            } catch (e) {}
        }
 
-       function checkRecognitionSupport(){
-           const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-           if(!SpeechRec){
-               messageElement.textContent="瀏覽器唔支援語音辨識，建議使用 Safari 或 Chrome";
-               permButton.disabled=true;
-               startButton.disabled=true;
+       function hasSpeechRecognitionAPI() {
+           try {
+               return Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+           } catch (e) {
                return false;
+           }
+       }
+
+       function shouldShowManualSpeechFallback() {
+           if (appSettings.speechFallback === 'off') return false;
+           if (appSettings.speechFallback === 'always') return true;
+           return !hasSpeechRecognitionAPI();
+       }
+
+       function hideManualSpeechFallback() {
+           if (!manualFallbackBar) return;
+           manualFallbackBar.style.display = 'none';
+           manualFallbackBar.innerHTML = '';
+       }
+
+       function renderManualSpeechFallback() {
+           if (!manualFallbackBar) return;
+           if (!shouldShowManualSpeechFallback()) {
+               hideManualSpeechFallback();
+               return;
+           }
+           // 練習進行中或跟讀階段才顯示備用操作掣
+           const inActiveTrial = (currentQuestionIndex >= 0 && currentQuestionIndex < activeQuestions.length && imageElement.style.display !== 'none');
+           if (!inActiveTrial) {
+               hideManualSpeechFallback();
+               return;
+           }
+           manualFallbackBar.innerHTML = '';
+
+           const okBtn = document.createElement('button');
+           okBtn.type = 'button';
+           okBtn.className = 'fallback-action-btn fallback-correct-btn';
+           okBtn.textContent = '✓ 已答啱';
+           okBtn.addEventListener('click', () => {
+               if (correctAnswered) return;
+               const q = activeQuestions[currentQuestionIndex];
+               if (!q) return;
+               isWaitingForAnswer = false;
+               clearTimeout(timer);
+               clearTimeout(listenDelayTimer);
+               try { recognition?.abort(); } catch (e) {}
+               hideManualSpeechFallback();
+               checkAnswer(q.word);
+           });
+
+           const nextBtn = document.createElement('button');
+           nextBtn.type = 'button';
+           nextBtn.className = 'fallback-action-btn';
+           nextBtn.textContent = isRepeatStage ? '→ 下一題' : '→ 下一步／下一題';
+           nextBtn.addEventListener('click', () => {
+               if (correctAnswered) return;
+               isWaitingForAnswer = false;
+               clearTimeout(timer);
+               clearTimeout(listenDelayTimer);
+               try { recognition?.abort(); } catch (e) {}
+               if (isRepeatStage) {
+                   hideManualSpeechFallback();
+                   handleRepeatTimeout();
+               } else if (appSettings.trigger === 'manual') {
+                   hideChoiceOptions();
+                   cueButton.style.display = 'none';
+                   const q = activeQuestions[currentQuestionIndex];
+                   handleFinalAnswer(q.word);
+               } else {
+                   moveToNextCue();
+               }
+           });
+
+           manualFallbackBar.appendChild(okBtn);
+           manualFallbackBar.appendChild(nextBtn);
+           manualFallbackBar.style.display = 'flex';
+       }
+
+       function checkRecognitionSupport(){
+           const supported = hasSpeechRecognitionAPI();
+           if(!supported){
+               if (appSettings.speechFallback === 'off') {
+                   messageElement.textContent="此裝置未支援語音辨識（已關閉備用掣）";
+                   permButton.disabled=true;
+                   startButton.disabled=true;
+                   return false;
+               }
+               // 語音辨識降級：允許以備用掣繼續操作
+               messageElement.textContent="此裝置未支援語音辨識，已啟用備用操作模式";
+               return true;
            }
            return true;
        }
@@ -1364,17 +1526,20 @@
            permButton.textContent = "正在開啟權限...";
 
            try {
-               if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+               if (hasSpeechRecognitionAPI() && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                    stream.getTracks().forEach(track => track.stop());
                }
                permButton.style.display = 'none';
                startButton.style.display = 'block';
-               messageElement.textContent = "✅ 已準備好，請按「開始練習」";
+               messageElement.textContent = hasSpeechRecognitionAPI()
+                   ? "✅ 已準備好，請按「開始練習」"
+                   : "✅ 已啟用備用操作模式，請按「開始練習」";
            } catch (err) {
                permButton.disabled = false;
                permButton.textContent = "🎤 重新開啟麥克風權限";
-               messageElement.textContent = "⚠️ 未能開啟麥克風，請允許使用麥克風或檢查網址是否 HTTPS";
+               messageElement.textContent = "⚠️ 未能開啟麥克風，亦可按「開始練習」使用提示或備用掣";
+               startButton.style.display = 'block';
            }
        });
 
@@ -1527,12 +1692,21 @@
                    }
                    const seg = segments[idx];
                    const isSingleTargetWord = (isRepeatStage && idx === segments.length - 1);
-                   const u = createNaturalUtterance(seg, isSingleTargetWord ? 0.72 : 0.92, 1.08);
-                   u.onend = () => {
+                   try {
+                       const u = createNaturalUtterance(seg, isSingleTargetWord ? 0.72 : 0.92, 1.08);
+                       u.onend = () => {
+                           idx++;
+                           setTimeout(speakNextSegment, 220);
+                       };
+                       u.onerror = () => {
+                           idx++;
+                           setTimeout(speakNextSegment, 180);
+                       };
+                       synth.speak(u);
+                   } catch (e) {
                        idx++;
-                       setTimeout(speakNextSegment, 220);
-                   };
-                   synth.speak(u);
+                       setTimeout(speakNextSegment, 180);
+                   }
                }
 
                speakNextSegment();
@@ -1637,6 +1811,7 @@
                 isSpeakingNow = false;
                 cueButton.style.display = 'none';
                 hideChoiceOptions();
+                hideManualSpeechFallback();
 
                 const spokenWord = (q.word === "士多啤梨" && matchedAlias === "草莓") ? "草莓" : q.word;
 
@@ -1757,6 +1932,7 @@
            currentCueType = null;
            hideChoiceOptions();
            messageElement.textContent = w;
+           renderManualSpeechFallback();
            beginImmediateListening();
            speak(`呢個係${w}，你試下讀一次，${w}`, () => startAnswerTimer(appSettings.repeatSec * 1000), true);
        }
@@ -1772,6 +1948,7 @@
            usedCueTypes = [];
            correctAnswered = false;
            hideChoiceOptions();
+           hideManualSpeechFallback();
            updateProgress();
            if(currentQuestionIndex < activeQuestions.length) loadQuestion(currentQuestionIndex);
            else handleCompletion();
@@ -1785,6 +1962,7 @@
            cueButton.style.display = cueSeq.length > 0 ? 'block' : 'none';
            messageElement.textContent = "";
            hideChoiceOptions();
+           renderManualSpeechFallback();
 
            beginImmediateListening();
            speak("呢個咩嚟架？", () => startAnswerTimer(appSettings.answerSec * 1000), true);
@@ -1802,6 +1980,7 @@
            chkCueChoice.checked = appSettings.cues.includes('choice');
            selCueOrder.value = normalizeCueOrder(appSettings.order);
            selCueTrigger.value = appSettings.trigger;
+           if (selSpeechFallback) selSpeechFallback.value = appSettings.speechFallback || 'auto';
            selAnsSec.value = String(appSettings.answerSec);
            selRepSec.value = String(appSettings.repeatSec);
 
@@ -1831,6 +2010,7 @@
            appSettings.cues = cues;
            appSettings.order = normalizeCueOrder(selCueOrder.value);
            appSettings.trigger = selCueTrigger.value;
+           if (selSpeechFallback) appSettings.speechFallback = selSpeechFallback.value || 'auto';
            appSettings.answerSec = parseInt(selAnsSec.value, 10) || DEFAULT_ANSWER_SEC;
            appSettings.repeatSec = parseInt(selRepSec.value, 10) || DEFAULT_REPEAT_SEC;
 
@@ -1839,7 +2019,7 @@
 
            if (!isPatientMode) {
                try {
-                   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(appSettings));
+                   safeStorageSet(SETTINGS_STORAGE_KEY, JSON.stringify(appSettings));
                } catch (e) {}
            }
        }
@@ -1855,7 +2035,7 @@
            updateProgress();
        });
 
-       [chkCuePhonemic, chkCueSemantic, chkCueChoice, selCueOrder, selCueTrigger, selAnsSec, selRepSec].forEach(el => {
+       [chkCuePhonemic, chkCueSemantic, chkCueChoice, selCueOrder, selCueTrigger, selSpeechFallback, selAnsSec, selRepSec].filter(Boolean).forEach(el => {
            el.addEventListener('change', readSettingsFromUI);
        });
 
@@ -1887,6 +2067,7 @@
                cues: ['phonemic', 'semantic', 'choice'],
                order: DEFAULT_CUE_ORDER,
                trigger: 'auto',
+               speechFallback: 'auto',
                answerSec: DEFAULT_ANSWER_SEC,
                repeatSec: DEFAULT_REPEAT_SEC,
                selectedIndices: Array.from({ length: poolLen }, (_, i) => i)
@@ -1970,10 +2151,10 @@
        function loadTodayRecords() {
            try {
                const today = getTodayKey();
-               const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+               const raw = JSON.parse(safeStorageGet(STORAGE_KEY) || '[]');
                const todayOnly = raw.filter(item => item.dayKey === today);
                if (todayOnly.length !== raw.length) {
-                   localStorage.setItem(STORAGE_KEY, JSON.stringify(todayOnly));
+                   safeStorageSet(STORAGE_KEY, JSON.stringify(todayOnly));
                }
                return todayOnly;
            } catch (e) {
@@ -1985,7 +2166,7 @@
            try {
                const saved = loadTodayRecords();
                const updated = saved.filter(item => item.id !== recordId);
-               localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+               safeStorageSet(STORAGE_KEY, JSON.stringify(updated));
                renderHistoryList();
            } catch (e) {}
        }
@@ -2058,7 +2239,7 @@
                            deleteRecordById(entry.id);
                        } else {
                            const updated = saved.filter((_, i) => i !== idx);
-                           localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+                           safeStorageSet(STORAGE_KEY, JSON.stringify(updated));
                            renderHistoryList();
                        }
                    }
@@ -2136,7 +2317,7 @@
                    summary,
                    fullReport: buildClinicalReportText()
                });
-               localStorage.setItem(STORAGE_KEY, JSON.stringify(saved.slice(0, 10)));
+               safeStorageSet(STORAGE_KEY, JSON.stringify(saved.slice(0, 10)));
                renderHistoryList();
 
                saveRecordBtn.textContent = '✅ 已儲存記錄';
@@ -2234,6 +2415,7 @@
            imageElement.style.display = 'none';
            cueButton.style.display = 'none';
            hideChoiceOptions();
+           hideManualSpeechFallback();
            setVisualStatus('hidden');
            releaseWakeLock();
 
