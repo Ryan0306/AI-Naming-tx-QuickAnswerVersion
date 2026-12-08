@@ -613,7 +613,9 @@
                        <option value="fruit" selected>水果</option>
                        <option value="vegetable">蔬菜</option>
                        <option value="animal">動物</option>
+                       <option value="appliance">電器</option>
                        <option value="daily">日常用品</option>
+                       <option value="transport">交通工具</option>
                    </select>
                </div>
 
@@ -903,9 +905,78 @@
                    }
                ]
            },
+           appliance: {
+               label: "電器",
+               items: [
+                   {
+                       word: "雪櫃",
+                       image: "雪櫃.jpg",
+                       phonemic_cue: "雪",
+                       semantic_cue: "呢部電器長開保持低溫，用嚟保存食物同凍飲唔易變壞",
+                       choice_distractors: ["微波爐", "洗衣機"],
+                       correct_aliases: ["雪櫃", "冰箱"]
+                   },
+                   {
+                       word: "電視",
+                       image: "電視.jpg",
+                       phonemic_cue: "電",
+                       semantic_cue: "呢部電器有大畫面同喇叭，可以睇新聞、劇集同節目",
+                       choice_distractors: ["雪櫃", "冷氣機"],
+                       correct_aliases: ["電視", "電視機"]
+                   },
+                   {
+                       word: "洗衣機",
+                       image: "洗衣機.jpg",
+                       phonemic_cue: "洗",
+                       semantic_cue: "呢部電器加水同洗衣液轉動，幫我哋洗乾淨污糟衫褲",
+                       choice_distractors: ["雪櫃", "風扇"],
+                       correct_aliases: ["洗衣機"]
+                   },
+                   {
+                       word: "風扇",
+                       image: "風扇.jpg",
+                       phonemic_cue: "風",
+                       semantic_cue: "呢部電器靠扇葉轉動吹出涼風，熱嗰陣幫我哋降溫",
+                       choice_distractors: ["冷氣機", "電視"],
+                       correct_aliases: ["風扇", "電風扇", "扇"]
+                   },
+                   {
+                       word: "微波爐",
+                       image: "微波爐.jpg",
+                       phonemic_cue: "微",
+                       semantic_cue: "呢部電器放喺廚房，撳掣就可以好快叮熱飯菜或者飲品",
+                       choice_distractors: ["雪櫃", "洗衣機"],
+                       correct_aliases: ["微波爐", "叮爐"]
+                   },
+                   {
+                       word: "冷氣機",
+                       image: "冷氣機.jpg",
+                       phonemic_cue: "冷",
+                       semantic_cue: "呢部電器裝喺牆或者窗度，令成個室內空間變得涼爽",
+                       choice_distractors: ["風扇", "電視"],
+                       correct_aliases: ["冷氣機", "冷氣", "空調"]
+                   }
+               ]
+           },
            daily: {
                label: "日常用品",
                items: [
+                   {
+                       word: "水樽",
+                       image: "水樽.jpg",
+                       phonemic_cue: "水",
+                       semantic_cue: "呢樣日常用品可以裝住飲用水，方便出街或者做運動嗰陣隨時飲水",
+                       choice_distractors: ["牙刷", "毛巾"],
+                       correct_aliases: ["水樽", "水瓶", "水壺", "樽"]
+                   },
+                   {
+                       word: "紙巾",
+                       image: "紙巾.jpg",
+                       phonemic_cue: "紙",
+                       semantic_cue: "呢樣日常用品質地柔軟，食飯、抹汗或者抹鼻涕嗰陣成日用到",
+                       choice_distractors: ["毛巾", "口罩"],
+                       correct_aliases: ["紙巾", "面紙", "餐巾紙"]
+                   },
                    {
                        word: "牙刷",
                        image: "牙刷.jpg",
@@ -919,40 +990,125 @@
                        image: "毛巾.jpg",
                        phonemic_cue: "毛",
                        semantic_cue: "呢樣日常用品質地柔軟吸晒水，洗完面或者沖完涼用嚟抹乾身",
-                       choice_distractors: ["杯", "牙刷"],
-                       correct_aliases: ["毛巾"]
+                       choice_distractors: ["水樽", "牙刷"],
+                       correct_aliases: ["毛巾", "面巾"]
                    },
                    {
-                       word: "杯",
-                       image: "杯.jpg",
-                       phonemic_cue: "杯",
-                       semantic_cue: "呢樣日常用品可以裝水、茶或者牛奶，飲嘢嗰陣成日用到",
-                       choice_distractors: ["遮", "匙羹"],
-                       correct_aliases: ["杯", "水杯"]
+                       word: "鹼液",
+                       image: "鹼液.jpg",
+                       phonemic_cue: "鹼",
+                       semantic_cue: "呢樣清潔用品可以加水起泡，洗手或者清潔物品嗰陣會用到",
+                       choice_distractors: ["牙刷", "紙巾"],
+                       correct_aliases: ["鹼液", "梘液", "洗手液", "肥皂液"]
+                   },
+                   {
+                       word: "風扇",
+                       image: "風扇.jpg",
+                       phonemic_cue: "風",
+                       semantic_cue: "呢樣用品靠扇葉轉動吹出涼風，天氣熱嗰陣幫我哋吹涼",
+                       choice_distractors: ["雨傘", "水樽"],
+                       correct_aliases: ["風扇", "電風扇", "扇"]
                    },
                    {
                        word: "匙羹",
                        image: "匙羹.jpg",
                        phonemic_cue: "匙",
                        semantic_cue: "呢樣餐具前面凹入去，食飯或者飲湯嗰陣用嚟舀嘢食",
-                       choice_distractors: ["梳", "杯"],
-                       correct_aliases: ["匙羹", "羹"]
+                       choice_distractors: ["梳", "水樽"],
+                       correct_aliases: ["匙羹", "羹", "湯匙", "調羹"]
                    },
                    {
-                       word: "遮",
-                       image: "遮.jpg",
-                       phonemic_cue: "遮",
-                       semantic_cue: "呢樣用品落雨或者猛太陽嗰陣會拎出街，撐開可以遮風擋雨",
-                       choice_distractors: ["毛巾", "牙刷"],
-                       correct_aliases: ["遮", "雨傘"]
+                       word: "眼鏡",
+                       image: "眼鏡.jpg",
+                       phonemic_cue: "眼",
+                       semantic_cue: "呢樣用品戴喺鼻樑同耳仔上面，幫視力唔夠清晰嘅人睇清楚嘢",
+                       choice_distractors: ["口罩", "梳"],
+                       correct_aliases: ["眼鏡", "近視眼鏡", "老花眼鏡"]
                    },
                    {
                        word: "梳",
                        image: "梳.jpg",
                        phonemic_cue: "梳",
                        semantic_cue: "呢樣日常用品有一排排齒，朝早起身用嚟梳理頭髮令佢整齊",
-                       choice_distractors: ["匙羹", "遮"],
-                       correct_aliases: ["梳", "梳子"]
+                       choice_distractors: ["匙羹", "指甲鉗"],
+                       correct_aliases: ["梳", "梳子", "髮梳"]
+                   },
+                   {
+                       word: "指甲鉗",
+                       image: "指甲鉗.jpg",
+                       phonemic_cue: "指",
+                       semantic_cue: "呢樣小工具細細個，指甲生得太長嗰陣用嚟剪短修整",
+                       choice_distractors: ["梳", "眼鏡"],
+                       correct_aliases: ["指甲鉗", "指甲剪", "指甲刀"]
+                   },
+                   {
+                       word: "雨傘",
+                       image: "雨傘.jpg",
+                       phonemic_cue: "雨",
+                       semantic_cue: "呢樣用品落雨或者猛太陽嗰陣會拎出街，撐開可以遮風擋雨",
+                       choice_distractors: ["毛巾", "水樽"],
+                       correct_aliases: ["雨傘", "遮", "傘", "雨遮"]
+                   },
+                   {
+                       word: "口罩",
+                       image: "口罩.jpg",
+                       phonemic_cue: "口",
+                       semantic_cue: "呢樣用品掛喺耳仔度遮住口鼻，出入醫院或者人多地方會戴",
+                       choice_distractors: ["眼鏡", "紙巾"],
+                       correct_aliases: ["口罩"]
+                   }
+               ]
+           },
+           transport: {
+               label: "交通工具",
+               items: [
+                   {
+                       word: "巴士",
+                       image: "巴士.jpg",
+                       phonemic_cue: "巴",
+                       semantic_cue: "呢種公共交通工具車身較大，沿住固定路線同站牌接載乘客",
+                       choice_distractors: ["的士", "單車"],
+                       correct_aliases: ["巴士", "公共汽車", "公交車"]
+                   },
+                   {
+                       word: "的士",
+                       image: "的士.jpg",
+                       phonemic_cue: "的",
+                       semantic_cue: "呢種汽車可以喺街度截車，按咪錶收費直接送乘客去目的地",
+                       choice_distractors: ["巴士", "渡輪"],
+                       correct_aliases: ["的士", "出租車", "計程車"]
+                   },
+                   {
+                       word: "地鐵",
+                       image: "地鐵.jpg",
+                       phonemic_cue: "地",
+                       semantic_cue: "呢種鐵路列車好多路段行喺地底或者架空路軌，速度快唔塞車",
+                       choice_distractors: ["巴士", "飛機"],
+                       correct_aliases: ["地鐵", "港鐵", "鐵路", "捷運"]
+                   },
+                   {
+                       word: "渡輪",
+                       image: "渡輪.jpg",
+                       phonemic_cue: "渡",
+                       semantic_cue: "呢種水上交通工具行駛喺海面或者海峽，載人過海或者去離島",
+                       choice_distractors: ["飛機", "單車"],
+                       correct_aliases: ["渡輪", "渡海小輪", "船", "輪船"]
+                   },
+                   {
+                       word: "飛機",
+                       image: "飛機.jpg",
+                       phonemic_cue: "飛",
+                       semantic_cue: "呢種交通工具有一對大機翼，飛喺天上，去好遠地方或者外地最快",
+                       choice_distractors: ["渡輪", "地鐵"],
+                       correct_aliases: ["飛機", "客機", "航機"]
+                   },
+                   {
+                       word: "單車",
+                       image: "單車.jpg",
+                       phonemic_cue: "單",
+                       semantic_cue: "呢種交通工具有兩個轆同車頭把手，靠踩腳踏向前行，可以做運動",
+                       choice_distractors: ["的士", "巴士"],
+                       correct_aliases: ["單車", "自行車", "腳踏車"]
                    }
                ]
            }
@@ -1068,7 +1224,9 @@
                    fruit: 'fruit', f: 'fruit',
                    vegetable: 'vegetable', veg: 'vegetable', v: 'vegetable',
                    animal: 'animal', a_cat: 'animal', an: 'animal',
-                   daily: 'daily', d: 'daily'
+                   appliance: 'appliance', app: 'appliance', el: 'appliance', elec: 'appliance',
+                   daily: 'daily', d: 'daily',
+                   transport: 'transport', tr: 'transport', trans: 'transport', t_cat: 'transport'
                };
                const rawCat = params.get('cat').trim().toLowerCase();
                appSettings.category = normalizeCategory(catMap[rawCat] || rawCat);
