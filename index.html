@@ -1216,8 +1216,79 @@
            if (h1El) h1El.textContent = titleText;
        }
 
+       const COMPACT_CAT_MAP = {
+           f: 'fruit',
+           v: 'vegetable',
+           an: 'animal',
+           el: 'appliance',
+           d: 'daily',
+           tr: 'transport'
+       };
+       const CAT_TO_COMPACT = {
+           fruit: 'f',
+           vegetable: 'v',
+           animal: 'an',
+           appliance: 'el',
+           daily: 'd',
+           transport: 'tr'
+       };
+
+       function parseCompactHashConfig(poolLen) {
+           const rawHash = (window.location.hash || '').replace(/^#/, '').trim();
+           if (!rawHash.startsWith('s=')) return false;
+           const body = rawHash.slice(2);
+           const parts = body.split('~');
+           if (parts.length < 7) return false;
+
+           isPatientMode = true;
+
+           const [catCode, cueCode, orderCode, trigCode, fbCode, ansRaw, repRaw, itemsRaw = ''] = parts;
+           appSettings.category = normalizeCategory(COMPACT_CAT_MAP[catCode] || catCode || 'fruit');
+
+           if (cueCode === 'n' || cueCode === 'none') {
+               appSettings.cues = [];
+           } else {
+               const cueCharMap = { p: 'phonemic', s: 'semantic', c: 'choice' };
+               const parsedCues = cueCode.split('').map(ch => cueCharMap[ch]).filter(Boolean);
+               appSettings.cues = parsedCues;
+           }
+
+           const orderMap = {
+               scp: 'semantic_choice_phonemic',
+               pf: 'phonemic_first',
+               sf: 'semantic_first'
+           };
+           appSettings.order = orderMap[orderCode] || DEFAULT_CUE_ORDER;
+           appSettings.trigger = (trigCode === 'm') ? 'manual' : 'auto';
+
+           const fbMap = { a: 'auto', y: 'always', o: 'off' };
+           appSettings.speechFallback = fbMap[fbCode] || 'auto';
+
+           const a = parseInt(ansRaw, 10);
+           if (!isNaN(a) && a >= 3 && a <= 60) appSettings.answerSec = a;
+
+           const r = parseInt(repRaw, 10);
+           if (!isNaN(r) && r >= 3 && r <= 60) appSettings.repeatSec = r;
+
+           const actualPoolLen = getAllQuestionsForCategory(appSettings.category).length;
+           if (!itemsRaw || itemsRaw === 'all') {
+               appSettings.selectedIndices = Array.from({ length: actualPoolLen }, (_, i) => i);
+           } else {
+               const idxs = itemsRaw.split(',')
+                   .map(s => parseInt(s.trim(), 10))
+                   .filter(n => !isNaN(n) && n >= 0 && n < actualPoolLen);
+               appSettings.selectedIndices = idxs.length > 0
+                   ? Array.from(new Set(idxs))
+                   : Array.from({ length: actualPoolLen }, (_, i) => i);
+           }
+           return true;
+       }
+
        function parseSettingsFromUrl() {
            const params = new URLSearchParams(window.location.search);
+           if (parseCompactHashConfig(getAllQuestionsForCategory(appSettings.category).length)) {
+               return;
+           }
            if (params.get('p') === '1' || params.get('mode') === 'patient') {
                isPatientMode = true;
            }
@@ -1336,35 +1407,33 @@
        }
 
        function buildPatientShareUrl(overrideIndices = null) {
-           const url = new URL(window.location.href.split('?')[0]);
+           const base = window.location.href.split('#')[0].split('?')[0];
            const seq = getActiveCueSequence();
-           const codeMap = { phonemic: 'p', semantic: 's', choice: 'ch' };
+           const charMap = { phonemic: 'p', semantic: 's', choice: 'c' };
            const orderCodeMap = {
                semantic_choice_phonemic: 'scp',
                phonemic_first: 'pf',
                semantic_first: 'sf'
            };
-           const poolLen = getAllQuestionsForCategory(appSettings.category).length;
+           const catKey = normalizeCategory(appSettings.category);
+           const catCode = CAT_TO_COMPACT[catKey] || catKey;
+           const poolLen = getAllQuestionsForCategory(catKey).length;
            const defaultIndices = Array.from({ length: poolLen }, (_, i) => i);
-           const cueParam = seq.length > 0 ? seq.map(c => codeMap[c]).join(',') : 'none';
-           const orderParam = orderCodeMap[normalizeCueOrder(appSettings.order)] || 'scp';
-           const trigParam = appSettings.trigger === 'manual' ? 'm' : 'a';
-           const fbMap = { auto: 'auto', always: 'always', off: 'off' };
-           const fbParam = fbMap[appSettings.speechFallback] || 'auto';
+           const cueCode = seq.length > 0 ? seq.map(c => charMap[c]).join('') : 'n';
+           const orderCode = orderCodeMap[normalizeCueOrder(appSettings.order)] || 'scp';
+           const trigCode = appSettings.trigger === 'manual' ? 'm' : 'a';
+           const fbMap = { auto: 'a', always: 'y', off: 'o' };
+           const fbCode = fbMap[appSettings.speechFallback] || 'a';
            const indices = (overrideIndices && overrideIndices.length > 0)
                ? overrideIndices
                : (appSettings.selectedIndices.length > 0 ? appSettings.selectedIndices : defaultIndices);
 
-           url.searchParams.set('p', '1');
-           url.searchParams.set('cat', normalizeCategory(appSettings.category));
-           url.searchParams.set('c', cueParam);
-           url.searchParams.set('o', orderParam);
-           url.searchParams.set('t', trigParam);
-           url.searchParams.set('fb', fbParam);
-           url.searchParams.set('a', String(appSettings.answerSec));
-           url.searchParams.set('r', String(appSettings.repeatSec));
-           url.searchParams.set('i', indices.join(','));
-           return url.toString();
+           const isAllSelected =
+               indices.length === defaultIndices.length &&
+               defaultIndices.every((v, idx) => indices[idx] === v);
+           const itemsCode = isAllSelected ? 'all' : indices.join(',');
+
+           return `${base}#s=${catCode}~${cueCode}~${orderCode}~${trigCode}~${fbCode}~${appSettings.answerSec}~${appSettings.repeatSec}~${itemsCode}`;
        }
 
        parseSettingsFromUrl();
