@@ -16,6 +16,7 @@
            background:#f4f4f9;
            color:#333;
        }
+       /* 滿分煙花畫布（不阻擋點擊操作） */
        #fireworks-canvas {
            position: fixed;
            inset: 0;
@@ -38,6 +39,7 @@
            position: relative;
            z-index: 1;
        }
+       /* 右上角低調設定按鈕（供治療師直接跳轉查看紀錄） */
        #quick-records-btn {
            position: absolute;
            top: 14px;
@@ -58,45 +60,10 @@
            background-color: rgba(0, 0, 0, 0.05);
            color: #555;
        }
-       .therapist-mode-box {
-           background: #f8f9fa;
-           border: 1px solid #e2e6ea;
-           border-radius: 10px;
-           padding: 12px 14px;
-           margin-bottom: 14px;
-           display: flex;
-           justify-content: space-between;
-           align-items: center;
-           gap: 10px;
-           flex-wrap: wrap;
-       }
-       .therapist-mode-label {
-           font-weight: bold;
-           color: #333;
-           font-size: 1em;
-       }
-       #mode-toggle-btn {
-           padding: 8px 16px;
-           border-radius: 999px;
-           border: 1px solid #cbd5e1;
-           background: #ffffff;
-           color: #334155;
-           font-size: 0.98em;
-           font-weight: 600;
-           cursor: pointer;
-           touch-action: manipulation;
-       }
-       #mode-toggle-btn.is-on {
-           background: #e8f5e9;
-           border-color: #2e7d32;
-           color: #1b5e20;
-       }
-       #mode-toggle-btn.is-off {
-           background: #eef2ff;
-           border-color: #5c6bc0;
-           color: #283593;
-       }
+
        h1{margin-bottom:12px;font-size:2em;}
+
+       /* 視覺狀態回饋標籤 */
        #status-badge {
            display: none;
            padding: 10px 26px;
@@ -104,6 +71,7 @@
            font-size: clamp(1.15rem, 4.2vw, 1.35rem);
            font-weight: bold;
            margin-bottom: 15px;
+           transition: all 0.3s ease;
            white-space: nowrap;
        }
        .status-speaking {
@@ -127,6 +95,7 @@
            70% { box-shadow: 0 0 0 12px rgba(40, 167, 69, 0); }
            100% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0); }
        }
+
        #item-image{
            max-width:90%;
            height:auto;
@@ -136,11 +105,13 @@
            border-radius:12px;
            margin:10px auto;
            display:block;
+           transition: border-color 0.3s ease, box-shadow 0.3s ease;
        }
        #item-image.listening-highlight {
            border-color: #28a745;
            box-shadow: 0 0 20px rgba(40, 167, 69, 0.35);
        }
+
        #message{
            font-size: clamp(1.5rem, 5vw, 2.1rem);
            color: #333;
@@ -149,6 +120,7 @@
            font-weight: bold;
            line-height: 1.4;
        }
+
        .btn-base {
            color: #fff;
            border: none;
@@ -157,24 +129,14 @@
            white-space: nowrap;
            touch-action: manipulation;
        }
-       .question-controls {
-           display: flex;
-           flex-wrap: wrap;
-           justify-content: center;
-           align-items: center;
-           gap: 12px;
-           margin: 10px 0;
-       }
        #cue-button{
            background:#007bff;
-           padding: 14px 36px;
-           font-size: 1.45em;
+           padding: 14px 40px;
+           font-size: 1.5em;
+           margin: 10px 0;
        }
-       #retry-mic-button{
-           background:#6c757d;
-           padding: 14px 22px;
-           font-size: 1.2em;
-       }
+       #cue-button:hover{background:#0056b3}
+
        #perm-button{
            background:#ff9800;
            padding: 16px 24px;
@@ -182,6 +144,8 @@
            max-width: 100%;
            box-shadow: 0 4px 10px rgba(255, 152, 0, 0.3);
        }
+       #perm-button:hover{background:#e68900}
+
        .action-buttons {
            display: flex;
            flex-direction: column;
@@ -190,24 +154,34 @@
            width: 100%;
            margin-top: 10px;
        }
+
        #review-wrong-button{
            background:#ff9800;
            padding: 16px 32px;
            font-size: clamp(1.2rem, 4.5vw, 1.55rem);
            display:none;
+           box-shadow: 0 4px 10px rgba(255, 152, 0, 0.25);
        }
+       #review-wrong-button:hover{background:#e68900}
+
        #start-button{
            background:#28a745;
            padding: 16px 42px;
            font-size: clamp(1.25rem, 4.8vw, 1.65rem);
            display:none;
        }
+       #start-button:hover{background:#1e7e34}
+
        #therapist-toggle-btn{
            background:#5c6bc0;
            padding: 14px 32px;
            font-size: clamp(1.15rem, 4.2vw, 1.45rem);
            display:none;
+           box-shadow: 0 4px 10px rgba(92, 107, 192, 0.25);
        }
+       #therapist-toggle-btn:hover{background:#3f51b5}
+
+       /* 成績總結表樣式 */
        #summary-container {
            display: none;
            width: 100%;
@@ -224,11 +198,16 @@
            font-size: clamp(1.25rem, 4.6vw, 1.55rem);
            font-weight: bold;
            text-align: center;
+           white-space: nowrap;
            margin-bottom: 12px;
            padding-bottom: 10px;
            border-bottom: 2px solid #f0f0f0;
        }
-       .summary-list { list-style: none; padding: 0; margin: 0; }
+       .summary-list {
+           list-style: none;
+           padding: 0;
+           margin: 0;
+       }
        .summary-item {
            display: flex;
            justify-content: space-between;
@@ -249,6 +228,8 @@
        .badge-correct { background: #d4edda; color: #155724; }
        .badge-cue { background: #fff3cd; color: #856404; }
        .badge-repeat { background: #f8d7da; color: #721c24; }
+
+       /* 治療師臨床記錄頁樣式 */
        #therapist-panel {
            display: none;
            width: 100%;
@@ -281,7 +262,10 @@
            font-weight: bold;
            cursor: pointer;
        }
-       .therapist-field { margin-bottom: 12px; }
+       .btn-close-panel:hover { background: #dee2e6; }
+       .therapist-field {
+           margin-bottom: 12px;
+       }
        .therapist-field label {
            display: block;
            font-weight: bold;
@@ -298,7 +282,10 @@
            font-family: inherit;
            box-sizing: border-box;
        }
-       .therapist-textarea { min-height: 85px; resize: vertical; }
+       .therapist-textarea {
+           min-height: 85px;
+           resize: vertical;
+       }
        .therapist-report-box {
            background: #f8f9fa;
            border: 1px solid #e2e6ea;
@@ -310,9 +297,25 @@
            color: #222;
            margin-bottom: 12px;
        }
-       .therapist-btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
-       .btn-copy { background: #00897b; padding: 12px 20px; font-size: 1.1em; flex: 1; }
-       .btn-save { background: #5c6bc0; padding: 12px 20px; font-size: 1.1em; flex: 1; }
+       .therapist-btn-row {
+           display: flex;
+           gap: 10px;
+           flex-wrap: wrap;
+       }
+       .btn-copy {
+           background: #00897b;
+           padding: 12px 20px;
+           font-size: 1.1em;
+           flex: 1;
+       }
+       .btn-copy:hover { background: #00695c; }
+       .btn-save {
+           background: #5c6bc0;
+           padding: 12px 20px;
+           font-size: 1.1em;
+           flex: 1;
+       }
+       .btn-save:hover { background: #3f51b5; }
        .history-section {
            margin-top: 16px;
            padding-top: 12px;
@@ -330,7 +333,10 @@
            font-size: 0.95em;
            line-height: 1.45;
        }
-       .history-text { flex: 1; word-break: break-word; }
+       .history-text {
+           flex: 1;
+           word-break: break-word;
+       }
        .btn-delete-record {
            background: #ffebee;
            color: #c62828;
@@ -341,7 +347,13 @@
            font-weight: bold;
            cursor: pointer;
            white-space: nowrap;
+           flex-shrink: 0;
        }
+       .btn-delete-record:hover {
+           background: #ffcdd2;
+       }
+
+       /* 進度條樣式 */
        .progress-bar-container{
            width:100%;
            max-width:800px;
@@ -384,30 +396,25 @@
    <canvas id="fireworks-canvas"></canvas>
 
    <div class="container">
+       <!-- 主頁低調設定按鈕：點擊可直接查看訓練紀錄 -->
        <button id="quick-records-btn" title="查看訓練記錄" aria-label="查看訓練記錄">⚙️</button>
 
        <h1>命名練習：水果</h1>
        <div id="status-badge" class="status-idle">準備中...</div>
        <img id="item-image" src="" alt="目標物品圖片" style="display:none">
-       <div class="question-controls" id="question-controls" style="display:none">
-           <button id="cue-button" class="btn-base">提示</button>
-           <button id="retry-mic-button" class="btn-base" title="收唔到音時重開麥克風">🎤 重開收音</button>
-       </div>
+       <button id="cue-button" class="btn-base" style="display:none">提示</button>
        <div id="message">開啟麥克風及聲音權限</div>
-
+       
        <div id="summary-container">
            <div class="summary-header" id="summary-score">練習記錄</div>
            <ul class="summary-list" id="summary-list"></ul>
        </div>
 
+       <!-- 治療師記錄頁 -->
        <div id="therapist-panel">
            <div class="therapist-title">
                <span>📋 治療師訓練記錄頁</span>
                <button id="close-therapist-btn" class="btn-close-panel">✕ 關閉</button>
-           </div>
-           <div class="therapist-mode-box">
-               <span class="therapist-mode-label">搶答功能：</span>
-               <button id="mode-toggle-btn" type="button" class="btn-base is-off" aria-pressed="false">已關閉</button>
            </div>
            <div id="current-session-fields">
                <div class="therapist-field">
@@ -434,14 +441,13 @@
        </div>
 
        <button id="perm-button" class="btn-base">🎤 開啟麥克風及聲音權限</button>
-
+       
        <div class="action-buttons">
            <button id="review-wrong-button" class="btn-base">🔄 重溫做錯嘅題目</button>
            <button id="start-button" class="btn-base">開始練習</button>
            <button id="therapist-toggle-btn" class="btn-base">📋 治療師記錄頁</button>
        </div>
    </div>
-
    <div class="progress-bar-container">
        <div class="progress-track">
            <div id="progress-bar"></div>
@@ -453,8 +459,6 @@
        const ANSWER_TIME_LIMIT_MS = 10000;
        const REPEAT_TIME_LIMIT_MS = 8000;
        const STORAGE_KEY = 'st_naming_fruit_records_v1';
-       const MODE_STORAGE_KEY = 'st_naming_fruit_barge_in_mode_v1';
-       let ENABLE_BARGE_IN = false;
 
        const allQuestions = [
            {word:"蘋果",image:"蘋果.jpg",phonemic_cue:"蘋",correct_aliases:["蘋果"]},
@@ -471,27 +475,23 @@
        let timer = null;
        let listenDelayTimer = null;
        let speakFallbackTimer = null;
-       let handoffTimer = null;
        let correctAnswered = false;
        let isWaitingForAnswer = false;
        let isRepeatStage = false;
        let isSpeakingNow = false;
+       let listenStartTime = 0;
        let cueLock = false;
        let speakCancelToken = 0;
        let preferredVoice = null;
        let resultsRecord = [];
        let wakeLock = null;
        let recognition = null;
-       let isRecognitionStarting = false;
-       let isRecognitionActive = false;
 
        const imageElement = document.getElementById('item-image');
        const messageElement = document.getElementById('message');
        const progressBarElement = document.getElementById('progress-bar');
        const progressTextElement = document.getElementById('progress-text');
-       const questionControls = document.getElementById('question-controls');
        const cueButton = document.getElementById('cue-button');
-       const retryMicButton = document.getElementById('retry-mic-button');
        const permButton = document.getElementById('perm-button');
        const startButton = document.getElementById('start-button');
        const reviewWrongButton = document.getElementById('review-wrong-button');
@@ -499,7 +499,6 @@
        const therapistToggleBtn = document.getElementById('therapist-toggle-btn');
        const closeTherapistBtn = document.getElementById('close-therapist-btn');
        const therapistPanel = document.getElementById('therapist-panel');
-       const modeToggleBtn = document.getElementById('mode-toggle-btn');
        const currentSessionFields = document.getElementById('current-session-fields');
        const therapistAutoReport = document.getElementById('therapist-auto-report');
        const patientNameInput = document.getElementById('patient-name');
@@ -530,8 +529,9 @@
        function createFireworkBurst(x, y) {
            const colors = ['#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#007aff', '#af52de', '#ff2d55'];
            const color = colors[Math.floor(Math.random() * colors.length)];
-           for (let i = 0; i < 48; i++) {
-               const angle = (Math.PI * 2 * i) / 48 + (Math.random() - 0.5) * 0.2;
+           const count = 48;
+           for (let i = 0; i < count; i++) {
+               const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
                const speed = 2.5 + Math.random() * 4.5;
                fwParticles.push({
                    x, y,
@@ -550,17 +550,22 @@
            resizeFireworksCanvas();
            fwCanvas.style.display = 'block';
            fwParticles = [];
+
            createFireworkBurst(fwCanvas.width * 0.3, fwCanvas.height * 0.32);
            createFireworkBurst(fwCanvas.width * 0.7, fwCanvas.height * 0.28);
+
            let bursts = 0;
            fwLaunchTimer = setInterval(() => {
                bursts++;
-               createFireworkBurst(fwCanvas.width * (0.2 + Math.random() * 0.6), fwCanvas.height * (0.18 + Math.random() * 0.35));
+               const rx = fwCanvas.width * (0.2 + Math.random() * 0.6);
+               const ry = fwCanvas.height * (0.18 + Math.random() * 0.35);
+               createFireworkBurst(rx, ry);
                if (bursts >= 7) {
                    clearInterval(fwLaunchTimer);
                    fwLaunchTimer = null;
                }
            }, 650);
+
            function renderLoop() {
                fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
                for (let i = fwParticles.length - 1; i >= 0; i--) {
@@ -570,7 +575,11 @@
                    p.vy += 0.06;
                    p.vx *= 0.985;
                    p.alpha -= p.decay;
-                   if (p.alpha <= 0) { fwParticles.splice(i, 1); continue; }
+
+                   if (p.alpha <= 0) {
+                       fwParticles.splice(i, 1);
+                       continue;
+                   }
                    fwCtx.save();
                    fwCtx.globalAlpha = p.alpha;
                    fwCtx.fillStyle = p.color;
@@ -579,6 +588,7 @@
                    fwCtx.fill();
                    fwCtx.restore();
                }
+
                if (fwParticles.length > 0 || fwLaunchTimer !== null) {
                    fwAnimId = requestAnimationFrame(renderLoop);
                } else {
@@ -591,10 +601,14 @@
        function stopFireworksCelebration() {
            clearInterval(fwLaunchTimer);
            fwLaunchTimer = null;
-           if (fwAnimId) { cancelAnimationFrame(fwAnimId); fwAnimId = null; }
+           if (fwAnimId) {
+               cancelAnimationFrame(fwAnimId);
+               fwAnimId = null;
+           }
            fwParticles = [];
            fwCanvas.style.display = 'none';
        }
+       /* ==================================================== */
 
        function shuffleArray(arr) {
            for (let i = arr.length - 1; i > 0; i--) {
@@ -609,7 +623,10 @@
 
        async function requestWakeLock() {
            if ('wakeLock' in navigator) {
-               try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+               try {
+                   wakeLock = await navigator.wakeLock.request('screen');
+                   wakeLock.addEventListener('release', () => { wakeLock = null; });
+               } catch (err) {}
            }
        }
 
@@ -628,20 +645,13 @@
        function loadBestCantoneseVoice() {
            if (!synth) return;
            try {
-               const voices = synth.getVoices() || [];
-               const hkVoices = voices.filter(v => {
-                   const lang = (v.lang || '').toLowerCase();
-                   return lang.includes('zh-hk') || lang.includes('yue');
-               });
+               const hkVoices = synth.getVoices().filter(v => v.lang.toLowerCase().includes('zh-hk') || v.lang.toLowerCase().includes('yue'));
                if (hkVoices.length > 0) {
                    preferredVoice =
                        hkVoices.find(v => /enhanced|premium|natural/i.test(v.name)) ||
                        hkVoices.find(v => /sinji/i.test(v.name)) ||
                        hkVoices[0];
-                   return;
                }
-               const twVoices = voices.filter(v => (v.lang || '').toLowerCase().includes('zh-tw'));
-               if (twVoices.length > 0) preferredVoice = twVoices[0];
            } catch (e) {}
        }
        if (synth && synth.onvoiceschanged !== undefined) {
@@ -653,46 +663,20 @@
            if (!synth) return;
            try {
                loadBestCantoneseVoice();
-               if (synth.paused) synth.resume();
                const silentUtt = new SpeechSynthesisUtterance(' ');
-               silentUtt.lang = preferredVoice?.lang || 'zh-HK';
+               silentUtt.lang = 'zh-HK';
                if (preferredVoice) silentUtt.voice = preferredVoice;
                silentUtt.volume = 0;
                synth.speak(silentUtt);
            } catch (e) {}
        }
 
-       function releaseMediaStream(stream) {
-           if (!stream) return;
-           try {
-               stream.getTracks().forEach(track => {
-                   try { track.stop(); } catch (e) {}
-               });
-           } catch (e) {}
-       }
-
-       function stopRecognitionSoftly() {
-           if (!recognition) return;
-           try {
-               if (isRecognitionActive || isRecognitionStarting) {
-                   recognition.stop();
-               }
-           } catch (e) {}
-       }
-
-       function cleanResetRecognitionForHandoff() {
-           isWaitingForAnswer = false;
-           clearTimeout(timer);
-           clearTimeout(listenDelayTimer);
-           stopRecognitionSoftly();
-       }
-
-       function checkRecognitionSupport() {
+       function checkRecognitionSupport(){
            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-           if (!SpeechRec) {
-               messageElement.textContent = "瀏覽器唔支援語音辨識，建議使用 Safari 或 Chrome";
-               permButton.disabled = true;
-               startButton.disabled = true;
+           if(!SpeechRec){
+               messageElement.textContent="瀏覽器唔支援語音辨識，建議使用 Safari 或 Chrome";
+               permButton.disabled=true;
+               startButton.disabled=true;
                return false;
            }
            return true;
@@ -700,24 +684,20 @@
 
        permButton.addEventListener('click', async () => {
            if (!checkRecognitionSupport()) return;
-           clearTimeout(handoffTimer);
            unlockSpeechSynthesis();
+
            permButton.disabled = true;
            permButton.textContent = "正在開啟權限...";
 
-           let stream = null;
            try {
-               stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-               releaseMediaStream(stream);
-               stream = null;
-               cleanResetRecognitionForHandoff();
-               handoffTimer = setTimeout(() => {
-                   permButton.style.display = 'none';
-                   startButton.style.display = 'block';
-                   messageElement.textContent = "✅ 已準備好，請按「開始練習」";
-               }, 350);
+               if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                   stream.getTracks().forEach(track => track.stop());
+               }
+               permButton.style.display = 'none';
+               startButton.style.display = 'block';
+               messageElement.textContent = "✅ 已準備好，請按「開始練習」";
            } catch (err) {
-               releaseMediaStream(stream);
                permButton.disabled = false;
                permButton.textContent = "🎤 重新開啟麥克風權限";
                messageElement.textContent = "⚠️ 未能開啟麥克風，請允許使用麥克風或檢查網址是否 HTTPS";
@@ -744,31 +724,25 @@
            }
        }
 
-       function ensureRecognitionInstance() {
+       function setupRecognitionInstance(){
            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-           if (!SpeechRec) return null;
-           if (recognition) {
-               recognition.lang = 'zh-HK';
-               recognition.interimResults = true;
-               recognition.continuous = false;
-               return recognition;
+           if(!SpeechRec) return;
+
+           if(recognition){
+               try{
+                   recognition.onresult = null;
+                   recognition.onend = null;
+                   recognition.abort();
+               }catch(e){}
            }
+           recognition = new SpeechRec();
+           recognition.lang = 'zh-HK';
+           recognition.interimResults = true;
+           recognition.continuous = false;
 
-           const rec = new SpeechRec();
-           rec.lang = 'zh-HK';
-           rec.interimResults = true;
-           rec.continuous = false;
+           recognition.onresult = e => {
+               if(!isWaitingForAnswer || correctAnswered) return;
 
-           rec.onstart = () => {
-               isRecognitionStarting = false;
-               isRecognitionActive = true;
-               if (isWaitingForAnswer && !correctAnswered && !isSpeakingNow) {
-                   setVisualStatus('listening');
-               }
-           };
-
-           rec.onresult = e => {
-               if (!isWaitingForAnswer || correctAnswered) return;
                let transcript = '';
                let isFinal = false;
                for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -776,7 +750,7 @@
                    if (e.results[i].isFinal) isFinal = true;
                }
                transcript = transcript.trim();
-               if (!transcript) return;
+               if(!transcript) return;
 
                const q = activeQuestions[currentQuestionIndex];
                const isMatch = q.correct_aliases.some(a => transcript.toLowerCase().includes(a.toLowerCase()));
@@ -785,402 +759,590 @@
                    isWaitingForAnswer = false;
                    clearTimeout(timer);
                    clearTimeout(listenDelayTimer);
-                   stopRecognitionSoftly();
                    setVisualStatus('idle');
                    checkAnswer(transcript);
                }
            };
 
-           rec.onerror = () => {
-               isRecognitionStarting = false;
-               isRecognitionActive = false;
-           };
-
-           rec.onend = () => {
-               isRecognitionStarting = false;
-               isRecognitionActive = false;
-               if (isWaitingForAnswer && !correctAnswered && !isSpeakingNow) {
+           recognition.onend = () => {
+               if(isWaitingForAnswer && !correctAnswered){
                    clearTimeout(listenDelayTimer);
                    listenDelayTimer = setTimeout(() => {
-                       if (isWaitingForAnswer && !correctAnswered && !isSpeakingNow) {
-                           startRecognitionSafely();
+                       if(isWaitingForAnswer && !correctAnswered){
+                           try {
+                               setupRecognitionInstance();
+                               recognition.start();
+                               if (!isSpeakingNow) setVisualStatus('listening');
+                           } catch(err) {}
                        }
-                   }, 250);
+                   }, 300);
                }
            };
-
-           recognition = rec;
-           return recognition;
        }
 
-       function startRecognitionSafely() {
-           const rec = ensureRecognitionInstance();
-           if (!rec || isRecognitionActive || isRecognitionStarting || correctAnswered) return;
-           try {
-               isRecognitionStarting = true;
-               rec.start();
-           } catch (err) {
-               isRecognitionStarting = false;
+       function createNaturalUtterance(txt, rate = 0.92, pitch = 1.08) {
+           const u = new SpeechSynthesisUtterance(txt);
+           u.lang = 'zh-HK';
+           if (preferredVoice) u.voice = preferredVoice;
+           u.rate = rate;
+           u.pitch = pitch;
+           return u;
+       }
+
+       function speak(text, callback, allowBargeIn = false){
+           clearTimeout(speakFallbackTimer);
+           speakCancelToken++;
+           const currentToken = speakCancelToken;
+
+           if(!synth){
+               setVisualStatus('idle');
+               if(callback) callback();
+               return;
            }
+           try {
+               if(synth.speaking || synth.pending) synth.cancel();
+           } catch (e) {}
+
+           isSpeakingNow = true;
+           if (!allowBargeIn) {
+               try{ recognition?.abort(); }catch(e){}
+           }
+           setVisualStatus('speaking');
+
+           let finished = false;
+           const done = () => {
+               if(finished || currentToken !== speakCancelToken) return;
+               finished = true;
+               clearTimeout(speakFallbackTimer);
+               isSpeakingNow = false;
+               if (!allowBargeIn) setVisualStatus('idle');
+               if(callback) callback();
+           };
+
+           speakFallbackTimer = setTimeout(done, 8000);
+
+           setTimeout(() => {
+               if(finished || currentToken !== speakCancelToken) return;
+
+               if(currentCueLevel === 1 && text === ""){
+                    const ch = activeQuestions[currentQuestionIndex].phonemic_cue;
+                    const a = createNaturalUtterance("提示一下，呢個係", 0.92, 1.08);
+                    const b = createNaturalUtterance(ch, 0.6, 1.05);
+                    a.onend = () => {
+                        setTimeout(() => {
+                            if(!finished && currentToken === speakCancelToken) synth.speak(b);
+                        }, 220);
+                    };
+                    b.onend = done;
+                    synth.speak(a);
+                    return;
+               }
+
+               const segments = text.split(/[，。！？、]/).map(s => s.trim()).filter(s => s.length > 0);
+               if (segments.length === 0) {
+                   done();
+                   return;
+               }
+
+               let idx = 0;
+               function speakNextSegment() {
+                   if (finished || currentToken !== speakCancelToken) return;
+                   if (idx >= segments.length) {
+                       done();
+                       return;
+                   }
+                   const seg = segments[idx];
+                   const isSingleTargetWord = (isRepeatStage && idx === segments.length - 1);
+                   const u = createNaturalUtterance(seg, isSingleTargetWord ? 0.72 : 0.92, 1.08);
+                   u.onend = () => {
+                       idx++;
+                       setTimeout(speakNextSegment, 220);
+                   };
+                   synth.speak(u);
+               }
+
+               speakNextSegment();
+           }, 50);
+       }
+
+       function updateProgress(){
+           const displayIndex = Math.max(0, currentQuestionIndex);
+           const p = (displayIndex / activeQuestions.length) * 100;
+           progressBarElement.style.width = p + '%';
+           progressTextElement.textContent = displayIndex + '/' + activeQuestions.length;
+           if(displayIndex === activeQuestions.length) progressBarElement.style.backgroundColor = '#28a745';
        }
 
        function beginImmediateListening() {
            if (correctAnswered) return;
+           clearTimeout(listenDelayTimer);
            isWaitingForAnswer = true;
-           startRecognitionSafely();
-       }
-
-       function speak(text, callback, allowBargeIn = false) {
-           const myToken = ++speakCancelToken;
-           clearTimeout(speakFallbackTimer);
-
-           if (!synth) {
-               isSpeakingNow = false;
-               if (callback) callback();
-               return;
-           }
-
+           listenStartTime = Date.now();
            try {
-               if (synth.paused) synth.resume();
-               synth.cancel();
-           } catch (e) {}
-
-           const utter = new SpeechSynthesisUtterance(text);
-           utter.lang = preferredVoice?.lang || 'zh-HK';
-           if (preferredVoice) utter.voice = preferredVoice;
-           utter.rate = 0.95;
-
-           let finished = false;
-           const finishSpeak = () => {
-               if (finished) return;
-               finished = true;
-               clearTimeout(speakFallbackTimer);
-               if (myToken !== speakCancelToken) return;
-               isSpeakingNow = false;
-               if (isWaitingForAnswer && !correctAnswered) {
-                   setVisualStatus('listening');
-               }
-               if (callback) callback();
-           };
-
-           utter.onstart = () => {
-               if (myToken !== speakCancelToken) return;
-               isSpeakingNow = true;
-               if (!allowBargeIn || !isWaitingForAnswer) {
-                   setVisualStatus('speaking');
-               }
-           };
-           utter.onend = finishSpeak;
-           utter.onerror = finishSpeak;
-
-           const estimatedMs = Math.max(1800, text.length * 320 + 900);
-           speakFallbackTimer = setTimeout(finishSpeak, estimatedMs);
-
-           try {
-               synth.speak(utter);
-           } catch (e) {
-               finishSpeak();
-           }
+               setupRecognitionInstance();
+               recognition.start();
+           } catch(e) {}
        }
 
-       function updateProgress() {
-           const total = activeQuestions.length || 1;
-           const pct = Math.round((currentQuestionIndex / total) * 100);
-           progressBarElement.style.width = pct + '%';
-           progressTextElement.textContent = `${Math.min(currentQuestionIndex, total)}/${total}`;
-           progressBarElement.style.backgroundColor = pct === 100 ? '#28a745' : '#ffc107';
-       }
-
-       function startPractice(questionsToUse = allQuestions) {
-           stopFireworksCelebration();
-           closeTherapistPanel();
-           releaseWakeLock();
-           requestWakeLock();
-           unlockSpeechSynthesis();
-
-           activeQuestions = [...questionsToUse];
-           shuffleArray(activeQuestions);
-           currentQuestionIndex = 0;
-           resultsRecord = [];
-
-           startButton.style.display = 'none';
-           reviewWrongButton.style.display = 'none';
-           therapistToggleBtn.style.display = 'none';
-           summaryContainer.style.display = 'none';
-           updateProgress();
-           loadQuestion(0);
-       }
-
-       function loadQuestion(i) {
-           const q = activeQuestions[i];
-           imageElement.src = q.image;
-           imageElement.style.display = 'block';
-           questionControls.style.display = 'flex';
-           messageElement.textContent = '';
-           currentCueLevel = 0;
-           isRepeatStage = false;
-           correctAnswered = false;
-           cueLock = false;
-
-           const questionText = '呢個咩嚟架？';
-           if (ENABLE_BARGE_IN) {
-               cleanResetRecognitionForHandoff();
-               beginImmediateListening();
-               speak(questionText, () => startAnswerTimer(ANSWER_TIME_LIMIT_MS), true);
-           } else {
-               cleanResetRecognitionForHandoff();
-               speak(questionText, () => {
-                   beginImmediateListening();
-                   startAnswerTimer(ANSWER_TIME_LIMIT_MS);
-               }, false);
-           }
-       }
-
-       function startAnswerTimer(durationMs) {
+       function startAnswerTimer(durationMs = ANSWER_TIME_LIMIT_MS){
+           if(correctAnswered || !isWaitingForAnswer) return;
            clearTimeout(timer);
-           if (correctAnswered) return;
+
+           listenStartTime = Date.now();
+           setVisualStatus('listening');
+
            timer = setTimeout(() => {
-               if (correctAnswered) return;
-               handleTimeout();
+               if(correctAnswered || !isWaitingForAnswer) return;
+               isWaitingForAnswer = false;
+               try{ recognition?.abort(); }catch(e){}
+               setVisualStatus('idle');
+
+               if (isRepeatStage) handleRepeatTimeout();
+               else setTimeout(moveToNextCue, 600);
            }, durationMs);
        }
 
-       function handleTimeout() {
-           cleanResetRecognitionForHandoff();
+       function checkAnswer(ans){
            const q = activeQuestions[currentQuestionIndex];
-           if (!isRepeatStage) {
-               isRepeatStage = true;
-               messageElement.textContent = `呢個係「${q.word}」，請跟住讀一次`;
-               speak(`呢個係${q.word}，請跟住讀一次`, () => {
-                   beginImmediateListening();
-                   startAnswerTimer(REPEAT_TIME_LIMIT_MS);
-               }, false);
-           } else {
-               resultsRecord.push({ word: q.word, status: 'repeat', cueLevel: currentCueLevel });
-               messageElement.textContent = `呢個係「${q.word}」`;
-               speak(`呢個係${q.word}`, () => {
-                   handoffTimer = setTimeout(moveToNextQuestion, 800);
-               }, false);
+           const matchedAlias = q.correct_aliases.find(a => ans.toLowerCase().includes(a.toLowerCase()));
+           const elapsed = Date.now() - listenStartTime;
+
+           if(matchedAlias){
+                correctAnswered = true;
+                speakCancelToken++;
+                try{ recognition?.abort(); }catch(e){}
+                try{ if(synth && synth.speaking) synth.cancel(); }catch(e){}
+                isSpeakingNow = false;
+                cueButton.style.display = 'none';
+
+                const spokenWord = (q.word === "士多啤梨" && matchedAlias === "草莓") ? "草莓" : q.word;
+
+                if (isRepeatStage) {
+                    recordResult(q, 'repeat_success', spokenWord);
+                    setTimeout(() => handleRepeatCorrect(spokenWord), 100);
+                } else {
+                    recordResult(q, currentCueLevel === 0 ? 'independent' : 'cued', spokenWord);
+                    setTimeout(() => handleCorrectAnswer(spokenWord), 100);
+                }
+           }else{
+                try{ recognition?.abort(); }catch(e){}
+                if(elapsed < 1200){
+                    isWaitingForAnswer = true;
+                    startAnswerTimer(isRepeatStage ? REPEAT_TIME_LIMIT_MS : ANSWER_TIME_LIMIT_MS);
+                    return;
+                }
+
+                if (isRepeatStage) handleRepeatTimeout();
+                else setTimeout(moveToNextCue, 1000);
            }
        }
 
-       function checkAnswer(transcript) {
-           if (correctAnswered) return;
-           const q = activeQuestions[currentQuestionIndex];
-           const matched = q.correct_aliases.some(a => transcript.toLowerCase().includes(a.toLowerCase()));
-           if (!matched && !isRepeatStage) return;
-
-           cleanResetRecognitionForHandoff();
-           correctAnswered = true;
-           const status = isRepeatStage ? 'repeat' : (currentCueLevel > 0 ? 'cue' : 'correct');
-           resultsRecord.push({ word: q.word, status, cueLevel: currentCueLevel });
-
-           messageElement.textContent = `啱啦！係「${q.word}」👏`;
-           setVisualStatus('idle');
-           speak(`啱啦，係${q.word}`, () => {
-               handoffTimer = setTimeout(moveToNextQuestion, 700);
-           }, false);
+       function recordResult(questionObj, status, displayWord = questionObj.word) {
+           if (!resultsRecord.some(r => r.question.word === questionObj.word)) {
+               resultsRecord.push({ question: questionObj, word: displayWord, status });
+           }
        }
 
-       function moveToNextQuestion() {
+       function handleCorrectAnswer(w){
+           currentCueLevel = 0;
+           isRepeatStage = false;
+           messageElement.textContent = w;
+           const praise = ["啱喇", "好叻呀", "答啱晒", "冇錯"][Math.floor(Math.random()*4)];
+           speak(`${praise}！呢個就係${w}`, () => setTimeout(moveToNextQuestion, 900), false);
+       }
+
+       function handleRepeatCorrect(w){
+           currentCueLevel = 0;
+           isRepeatStage = false;
+           messageElement.textContent = w;
+           const praise = [
+               `啱喇！讀得好清楚，呢個就係${w}`,
+               `好叻呀！跟得非常之啱，係${w}`,
+               `冇錯！好標準呀，呢個就係${w}`
+           ][Math.floor(Math.random()*3)];
+           speak(praise, () => setTimeout(moveToNextQuestion, 900), false);
+       }
+
+       function handleRepeatTimeout(){
+           const q = activeQuestions[currentQuestionIndex];
+           recordResult(q, 'repeat_missed', q.word);
+           isRepeatStage = false;
+           currentCueLevel = 0;
+           speak(`唔緊要，記住呢個係${q.word}，我哋試下下一題`, () => setTimeout(moveToNextQuestion, 800), false);
+       }
+
+       function moveToNextCue(){
            clearTimeout(timer);
            clearTimeout(listenDelayTimer);
-           clearTimeout(handoffTimer);
-           cleanResetRecognitionForHandoff();
-           currentQuestionIndex++;
-           updateProgress();
-           if (currentQuestionIndex < activeQuestions.length) {
-               loadQuestion(currentQuestionIndex);
-           } else {
-               handleCompletion();
-           }
-       }
+           isWaitingForAnswer = false;
 
-       cueButton.addEventListener('click', () => {
-           if (cueLock || correctAnswered) return;
-           const q = activeQuestions[currentQuestionIndex];
-           if (!q) return;
-           cueLock = true;
-           cleanResetRecognitionForHandoff();
+           if(correctAnswered) return;
            currentCueLevel++;
-           const cueText = currentCueLevel === 1
-               ? `提示：個字開頭係「${q.phonemic_cue}」`
-               : `呢個係「${q.word}」，試下讀出嚟`;
-           messageElement.textContent = cueText;
-           speak(cueText, () => {
-               cueLock = false;
+           const q = activeQuestions[currentQuestionIndex];
+           messageElement.textContent = "";
+           if(currentCueLevel === 1) {
                beginImmediateListening();
-               startAnswerTimer(ANSWER_TIME_LIMIT_MS);
-           }, false);
-       });
-
-       retryMicButton.addEventListener('click', () => {
-           if (correctAnswered) return;
-           cleanResetRecognitionForHandoff();
-           beginImmediateListening();
-           startAnswerTimer(ANSWER_TIME_LIMIT_MS);
-       });
-
-       function handleCompletion() {
-           cleanResetRecognitionForHandoff();
-           releaseWakeLock();
-           imageElement.style.display = 'none';
-           questionControls.style.display = 'none';
-           setVisualStatus('hidden');
-
-           const total = resultsRecord.length;
-           const independentCount = resultsRecord.filter(r => r.status === 'correct').length;
-           summaryScore.textContent = `完成！獨立命名：${independentCount} / ${total} 題`;
-           summaryList.innerHTML = '';
-
-           const wrongItems = [];
-           resultsRecord.forEach(item => {
-               const li = document.createElement('li');
-               li.className = 'summary-item';
-               const badgeText = item.status === 'correct' ? '獨立答啱' : (item.status === 'cue' ? '提示後答啱' : '需跟讀／未獨立');
-               const badgeClass = item.status === 'correct' ? 'badge-correct' : (item.status === 'cue' ? 'badge-cue' : 'badge-repeat');
-               li.innerHTML = `<span class="summary-word">${item.word}</span><span class="${badgeClass}">${badgeText}</span>`;
-               summaryList.appendChild(li);
-               if (item.status !== 'correct') {
-                   const orig = allQuestions.find(q => q.word === item.word);
-                   if (orig) wrongItems.push(orig);
-               }
-           });
-
-           summaryContainer.style.display = 'block';
-           messageElement.textContent = independentCount === total ? '🎉 全部獨立答啱，好叻呀！' : '練習完成，辛苦晒！';
-           if (independentCount === total && total > 0) startFireworksCelebration();
-
-           if (wrongItems.length > 0) {
-               reviewWrongButton.style.display = 'block';
-               reviewWrongButton.onclick = () => startPractice(wrongItems);
+               speak("", () => startAnswerTimer(ANSWER_TIME_LIMIT_MS), true);
+           } else {
+               cueButton.style.display = 'none';
+               handleFinalAnswer(q.word);
            }
-           startButton.textContent = '再玩一次';
-           startButton.style.display = 'block';
-           therapistToggleBtn.style.display = 'block';
-           buildAutoReport();
        }
 
-       /* ================= 治療師記錄頁邏輯 ================= */
-       function buildAutoReport() {
-           const total = resultsRecord.length;
-           const ind = resultsRecord.filter(r => r.status === 'correct').length;
-           const cued = resultsRecord.filter(r => r.status === 'cue').length;
-           const rep = resultsRecord.filter(r => r.status === 'repeat').length;
-           const name = (patientNameInput.value || '').trim();
-           const lines = [];
-           if (name) lines.push(`訓練者：${name}`);
-           lines.push(`題目數：${total} 題｜獨立答啱：${ind} 題｜提示後答啱：${cued} 題｜需跟讀：${rep} 題`);
-           resultsRecord.forEach((r, idx) => {
-               const label = r.status === 'correct' ? '獨立答啱' : (r.status === 'cue' ? `提示(${r.cueLevel}次)後答啱` : '需跟讀');
-               lines.push(`${idx + 1}. ${r.word}：${label}`);
-           });
-           therapistAutoReport.textContent = lines.join('\n');
+       function handleFinalAnswer(w){
+           clearTimeout(timer);
+           clearTimeout(listenDelayTimer);
+           isWaitingForAnswer = false;
+           isRepeatStage = true;
+           messageElement.textContent = w;
+           beginImmediateListening();
+           speak(`呢個係${w}，你試下讀一次，${w}`, () => startAnswerTimer(REPEAT_TIME_LIMIT_MS), true);
        }
 
-       function loadModeSetting() {
-           try {
-               ENABLE_BARGE_IN = localStorage.getItem(MODE_STORAGE_KEY) === 'true';
-           } catch (e) {}
-           modeToggleBtn.textContent = ENABLE_BARGE_IN ? '已開啟' : '已關閉';
-           modeToggleBtn.className = 'btn-base ' + (ENABLE_BARGE_IN ? 'is-on' : 'is-off');
-           modeToggleBtn.setAttribute('aria-pressed', String(ENABLE_BARGE_IN));
+       function moveToNextQuestion(){
+           clearTimeout(timer);
+           clearTimeout(listenDelayTimer);
+           isWaitingForAnswer = false;
+           isRepeatStage = false;
+           currentQuestionIndex++;
+           currentCueLevel = 0;
+           correctAnswered = false;
+           updateProgress();
+           if(currentQuestionIndex < activeQuestions.length) loadQuestion(currentQuestionIndex);
+           else handleCompletion();
        }
 
-       modeToggleBtn.addEventListener('click', () => {
-           ENABLE_BARGE_IN = !ENABLE_BARGE_IN;
-           try { localStorage.setItem(MODE_STORAGE_KEY, String(ENABLE_BARGE_IN)); } catch (e) {}
-           loadModeSetting();
-       });
+       function loadQuestion(i){
+           const q = activeQuestions[i];
+           imageElement.src = q.image;
+           imageElement.style.display = 'block';
+           cueButton.style.display = 'block';
+           messageElement.textContent = "";
 
+           beginImmediateListening();
+           speak("呢個咩嚟架？", () => startAnswerTimer(ANSWER_TIME_LIMIT_MS), true);
+       }
+
+       /* ================= 治療師記錄頁邏輯（自動即日清除 + 逐筆刪除） ================= */
        function getTodayKey() {
            const d = new Date();
-           return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+           return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
        }
 
-       function loadSavedRecords() {
+       function loadTodayRecords() {
            try {
-               const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
                const today = getTodayKey();
-               const valid = Array.isArray(raw) ? raw.filter(item => item.dateKey === today) : [];
-               localStorage.setItem(STORAGE_KEY, JSON.stringify(valid));
-               return valid;
+               const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+               const todayOnly = raw.filter(item => item.dayKey === today);
+               if (todayOnly.length !== raw.length) {
+                   localStorage.setItem(STORAGE_KEY, JSON.stringify(todayOnly));
+               }
+               return todayOnly;
            } catch (e) {
                return [];
            }
        }
 
+       function deleteRecordById(recordId) {
+           try {
+               const saved = loadTodayRecords();
+               const updated = saved.filter(item => item.id !== recordId);
+               localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+               renderHistoryList();
+           } catch (e) {}
+       }
+
+       function buildClinicalReportText() {
+           const now = new Date();
+           const dateStr = now.toLocaleDateString('zh-HK') + ' ' + now.toLocaleTimeString('zh-HK', {hour: '2-digit', minute:'2-digit'});
+           const total = activeQuestions.length;
+           const indList = resultsRecord.filter(r => r.status === 'independent').map(r => r.word);
+           const cueList = resultsRecord.filter(r => r.status === 'cued').map(r => r.word);
+           const repOkList = resultsRecord.filter(r => r.status === 'repeat_success').map(r => r.word);
+           const missList = resultsRecord.filter(r => r.status === 'repeat_missed').map(r => r.word);
+
+           const accRate = Math.round((indList.length / total) * 100);
+           const totalPassRate = Math.round(((indList.length + cueList.length) / total) * 100);
+           const pName = patientNameInput.value.trim();
+           const notes = therapistNotesInput.value.trim();
+
+           let report = `【命名訓練記錄｜類別：水果】\n`;
+           if (pName) report += `訓練者：${pName}\n`;
+           report += `日期時間：${dateStr}\n`;
+           report += `自主命名正確率：${indList.length}/${total} (${accRate}%)\n`;
+           report += `連提示總正確率：${indList.length + cueList.length}/${total} (${totalPassRate}%)\n`;
+           report += `----------------------------\n`;
+           report += `• 自主答對：${indList.length ? indList.join('、') : '無'}\n`;
+           report += `• 音素提示後答對：${cueList.length ? cueList.join('、') : '無'}\n`;
+           report += `• 仿說跟讀成功：${repOkList.length ? repOkList.join('、') : '無'}\n`;
+           report += `• 需再加強項目：${missList.length ? missList.join('、') : '無'}`;
+           if (notes) report += `\n----------------------------\n臨床備註：${notes}`;
+           return report;
+       }
+
        function renderHistoryList() {
-           const records = loadSavedRecords();
+           const saved = loadTodayRecords();
+           historySection.style.display = 'block';
            historyList.innerHTML = '';
-           if (!records.length) {
-               historyList.innerHTML = '<div style="color:#666;font-size:0.92em;">今日暫未有存檔</div>';
+
+           if (saved.length === 0) {
+               const emptyDiv = document.createElement('div');
+               emptyDiv.style.color = '#777';
+               emptyDiv.style.fontSize = '0.95em';
+               emptyDiv.style.padding = '6px 0';
+               emptyDiv.textContent = '今日暫時未有已儲存嘅訓練記錄。';
+               historyList.appendChild(emptyDiv);
                return;
            }
-           records.forEach((rec, idx) => {
+
+           saved.slice(0, 10).forEach((entry, idx) => {
                const div = document.createElement('div');
                div.className = 'history-item';
-               const textDiv = document.createElement('div');
-               textDiv.className = 'history-text';
-               textDiv.textContent = `[${rec.time}] ${rec.summary}`;
+
+               const textSpan = document.createElement('span');
+               textSpan.className = 'history-text';
+               textSpan.textContent = entry.summary;
+
                const delBtn = document.createElement('button');
                delBtn.className = 'btn-delete-record';
-               delBtn.textContent = '刪除';
+               delBtn.textContent = '🗑️ 刪除';
+               delBtn.title = '刪除此筆記錄';
                delBtn.addEventListener('click', () => {
-                   const list = loadSavedRecords();
-                   list.splice(idx, 1);
-                   localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-                   renderHistoryList();
+                   if (confirm('確定要刪除此筆訓練記錄嗎？')) {
+                       if (entry.id) {
+                           deleteRecordById(entry.id);
+                       } else {
+                           const updated = saved.filter((_, i) => i !== idx);
+                           localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+                           renderHistoryList();
+                       }
+                   }
                });
-               div.appendChild(textDiv);
+
+               div.appendChild(textSpan);
                div.appendChild(delBtn);
                historyList.appendChild(div);
            });
        }
 
-       saveRecordBtn.addEventListener('click', () => {
-           const list = loadSavedRecords();
-           const now = new Date();
-           const timeStr = now.toTimeString().slice(0, 5);
-           const name = (patientNameInput.value || '').trim();
-           const notes = (therapistNotesInput.value || '').trim();
-           const summary = `${name ? name + '｜' : ''}${therapistAutoReport.textContent.split('\n')[1] || '已完成練習'}${notes ? '｜備註：' + notes : ''}`;
-           list.unshift({ dateKey: getTodayKey(), time: timeStr, summary });
-           localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 10)));
+       function openTherapistPanel(showCurrentSession = true) {
+           currentSessionFields.style.display = showCurrentSession ? 'block' : 'none';
+           if (showCurrentSession) {
+               therapistAutoReport.textContent = buildClinicalReportText();
+           }
            renderHistoryList();
-           messageElement.textContent = '✅ 已儲存本機記錄';
-       });
+           therapistPanel.style.display = 'block';
+           therapistPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+       }
 
-       copyReportBtn.addEventListener('click', async () => {
-           const notes = (therapistNotesInput.value || '').trim();
-           const fullText = therapistAutoReport.textContent + (notes ? `\n臨床備註：${notes}` : '');
-           try {
-               await navigator.clipboard.writeText(fullText);
-               messageElement.textContent = '📋 已複製報告';
-           } catch (e) {
-               messageElement.textContent = '⚠️ 未能自動複製，請手動選取報告文字';
+       quickRecordsBtn.addEventListener('click', () => {
+           const isCurrentlyOpen = therapistPanel.style.display === 'block';
+           if (isCurrentlyOpen) {
+               therapistPanel.style.display = 'none';
+           } else {
+               const hasCompletedSession = resultsRecord.length > 0 && currentQuestionIndex >= activeQuestions.length;
+               openTherapistPanel(hasCompletedSession);
            }
        });
 
-       function openTherapistPanel(recordsOnly = false) {
-           buildAutoReport();
-           renderHistoryList();
-           currentSessionFields.style.display = recordsOnly ? 'none' : 'block';
-           historySection.style.display = 'block';
-           therapistPanel.style.display = 'block';
-       }
+       therapistToggleBtn.addEventListener('click', () => {
+           const isHidden = therapistPanel.style.display === 'none' || therapistPanel.style.display === '';
+           if (isHidden) {
+               openTherapistPanel(true);
+           } else {
+               therapistPanel.style.display = 'none';
+           }
+       });
 
-       function closeTherapistPanel() {
+       closeTherapistBtn.addEventListener('click', () => {
            therapistPanel.style.display = 'none';
+       });
+
+       patientNameInput.addEventListener('input', () => {
+           therapistAutoReport.textContent = buildClinicalReportText();
+       });
+       therapistNotesInput.addEventListener('input', () => {
+           therapistAutoReport.textContent = buildClinicalReportText();
+       });
+
+       saveRecordBtn.addEventListener('click', () => {
+           try {
+               const saved = loadTodayRecords();
+               const now = new Date();
+               const dateStr = now.toLocaleDateString('zh-HK') + ' ' + now.toLocaleTimeString('zh-HK', {hour: '2-digit', minute:'2-digit'});
+               const indCount = resultsRecord.filter(r => r.status === 'independent').length;
+               const cueCount = resultsRecord.filter(r => r.status === 'cued').length;
+               const pName = patientNameInput.value.trim() || '未填寫資料';
+               const noteStr = therapistNotesInput.value.trim() ? `｜備註：${therapistNotesInput.value.trim()}` : '';
+               const summary = `[${dateStr}] ${pName} — 自主 ${indCount}/${activeQuestions.length}，提示 ${cueCount}/${activeQuestions.length}${noteStr}`;
+
+               saved.unshift({
+                   id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                   dayKey: getTodayKey(),
+                   date: dateStr,
+                   summary,
+                   fullReport: buildClinicalReportText()
+               });
+               localStorage.setItem(STORAGE_KEY, JSON.stringify(saved.slice(0, 10)));
+               renderHistoryList();
+
+               saveRecordBtn.textContent = '✅ 已儲存記錄';
+               setTimeout(() => { saveRecordBtn.textContent = '💾 儲存本機記錄'; }, 2000);
+           } catch (e) {
+               alert('儲存失敗，瀏覽器可能處於無痕模式。');
+           }
+       });
+
+       copyReportBtn.addEventListener('click', async () => {
+           const text = buildClinicalReportText();
+           try {
+               await navigator.clipboard.writeText(text);
+               copyReportBtn.textContent = '✅ 已複製報告';
+               setTimeout(() => { copyReportBtn.textContent = '📋 一鍵複製報告'; }, 2000);
+           } catch (e) {
+               const ta = document.createElement('textarea');
+               ta.value = text;
+               document.body.appendChild(ta);
+               ta.select();
+               document.execCommand('copy');
+               document.body.removeChild(ta);
+               copyReportBtn.textContent = '✅ 已複製報告';
+               setTimeout(() => { copyReportBtn.textContent = '📋 一鍵複製報告'; }, 2000);
+           }
+       });
+       /* ==================================================== */
+
+       function renderSummaryTable() {
+           summaryList.innerHTML = '';
+           let independentCount = 0;
+           let cuedCount = 0;
+
+           resultsRecord.forEach(item => {
+               const li = document.createElement('li');
+               li.className = 'summary-item';
+
+               const wordSpan = document.createElement('span');
+               wordSpan.className = 'summary-word';
+               wordSpan.textContent = item.word;
+
+               const statusSpan = document.createElement('span');
+               if (item.status === 'independent') {
+                   independentCount++;
+                   statusSpan.className = 'badge-correct';
+                   statusSpan.textContent = '✅ 自己答啱';
+               } else if (item.status === 'cued') {
+                   cuedCount++;
+                   statusSpan.className = 'badge-cue';
+                   statusSpan.textContent = '💡 提示後答啱';
+               } else if (item.status === 'repeat_success') {
+                   statusSpan.className = 'badge-repeat';
+                   statusSpan.textContent = '🗣️ 跟讀答啱';
+               } else {
+                   statusSpan.className = 'badge-repeat';
+                   statusSpan.textContent = '🔄 需再練習';
+               }
+
+               li.appendChild(wordSpan);
+               li.appendChild(statusSpan);
+               summaryList.appendChild(li);
+           });
+
+           const totalCorrect = independentCount + cuedCount;
+           const isFullScore = (independentCount === activeQuestions.length);
+
+           if (isFullScore) {
+               summaryScore.textContent = `🎉 滿分過關！全部 ${activeQuestions.length} 題自己答啱！`;
+               startFireworksCelebration();
+           } else {
+               summaryScore.textContent = `答對：${totalCorrect} / ${activeQuestions.length} 題`;
+           }
+           summaryContainer.style.display = 'block';
+
+           const wrongItems = resultsRecord.filter(item => item.status !== 'independent');
+           if (wrongItems.length > 0) {
+               reviewWrongButton.style.display = 'block';
+               reviewWrongButton.textContent = `🔄 重溫做錯嘅題目 (${wrongItems.length}題)`;
+           } else {
+               reviewWrongButton.style.display = 'none';
+           }
+
+           therapistToggleBtn.style.display = 'block';
+           therapistAutoReport.textContent = buildClinicalReportText();
        }
 
-       quickRecordsBtn.addEventListener('click', () => openTherapistPanel(resultsRecord.length === 0));
-       therapistToggleBtn.addEventListener('click', () => openTherapistPanel(false));
-       closeTherapistBtn.addEventListener('click', closeTherapistPanel);
-       startButton.addEventListener('click', () => startPractice(allQuestions));
+       function handleCompletion(){
+           imageElement.style.display = 'none';
+           cueButton.style.display = 'none';
+           setVisualStatus('hidden');
+           releaseWakeLock();
 
-       loadModeSetting();
-       preloadImages();
+           const independentCount = resultsRecord.filter(item => item.status === 'independent').length;
+           const isFullScore = (independentCount === activeQuestions.length);
+
+           messageElement.textContent = isFullScore ? "太犀利喇！滿分完成練習！" : "做得非常好，完成練習喇！";
+           renderSummaryTable();
+
+           const closingSpeech = isFullScore
+               ? "太犀利喇！你全部都自己答啱晒，滿分完成呢個練習！"
+               : "做得非常好，我哋已經完成呢個練習喇！";
+           speak(closingSpeech, null, false);
+
+           startButton.style.display = 'block';
+           startButton.textContent = '🔁 再練習全部題目';
+       }
+
+       function startPracticeSession(questionList) {
+           if(!checkRecognitionSupport()) return;
+           stopFireworksCelebration();
+           unlockSpeechSynthesis();
+           requestWakeLock();
+
+           activeQuestions = [...questionList];
+           shuffleArray(activeQuestions);
+
+           startButton.style.display = 'none';
+           reviewWrongButton.style.display = 'none';
+           therapistToggleBtn.style.display = 'none';
+           therapistPanel.style.display = 'none';
+           summaryContainer.style.display = 'none';
+           therapistNotesInput.value = '';
+           resultsRecord = [];
+           currentQuestionIndex = -1;
+           progressBarElement.style.backgroundColor = '#ffc107';
+           updateProgress();
+           moveToNextQuestion();
+       }
+
+       startButton.addEventListener('click', () => startPracticeSession(allQuestions));
+
+       reviewWrongButton.addEventListener('click', () => {
+           const wrongQuestions = resultsRecord
+               .filter(item => item.status !== 'independent')
+               .map(item => item.question);
+           if (wrongQuestions.length > 0) startPracticeSession(wrongQuestions);
+       });
+
+       cueButton.addEventListener('click', () => {
+           if(correctAnswered || cueLock || isRepeatStage) return;
+           cueLock = true;
+           setTimeout(() => { cueLock = false; }, 800);
+           isWaitingForAnswer = false;
+           clearTimeout(timer);
+           clearTimeout(listenDelayTimer);
+           clearTimeout(speakFallbackTimer);
+           speakCancelToken++;
+           try{ recognition?.abort(); }catch(e){}
+           try{ if(synth && synth.speaking) synth.cancel(); }catch(e){}
+           isSpeakingNow = false;
+           setVisualStatus('idle');
+           setTimeout(moveToNextCue, 100);
+       });
+
+       document.addEventListener('DOMContentLoaded', () => {
+           loadTodayRecords();
+           updateProgress();
+           preloadImages();
+       });
    </script>
 </body>
 </html>
