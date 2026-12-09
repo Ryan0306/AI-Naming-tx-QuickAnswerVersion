@@ -2095,9 +2095,28 @@
            }
        }
 
+       let lastSessionCategory = null;
+
+       function getSessionCategoryKey() {
+           if (lastSessionCategory) return normalizeCategory(lastSessionCategory);
+           const currentCat = normalizeCategory(appSettings.category);
+           const firstResult = resultsRecord[0];
+           if (firstResult && firstResult.question) {
+               const matchCat = Object.keys(questionBanks).find(k =>
+                   questionBanks[k].items.some(it => it.word === firstResult.question.word)
+               );
+               if (matchCat) return matchCat;
+           }
+           return currentCat;
+       }
+
        function recordResult(questionObj, status, displayWord = questionObj.word, cues = []) {
-           if (!resultsRecord.some(r => r.question.word === questionObj.word)) {
+           const itemCat = Object.keys(questionBanks).find(k =>
+               questionBanks[k].items.some(it => it.word === questionObj.word)
+           ) || normalizeCategory(appSettings.category);
+           if (!resultsRecord.some(r => r.question.word === questionObj.word && r.category === itemCat)) {
                resultsRecord.push({
+                   category: itemCat,
                    question: questionObj,
                    word: displayWord,
                    status,
@@ -2316,9 +2335,11 @@
        });
 
        selectWrongItemsBtn.addEventListener('click', () => {
-           const pool = getAllQuestionsForCategory(appSettings.category);
+           const targetCat = getSessionCategoryKey();
+           appSettings.category = targetCat;
+           const pool = getAllQuestionsForCategory(targetCat);
            const wrongIndices = resultsRecord
-               .filter(r => r.status !== 'independent')
+               .filter(r => r.status !== 'independent' && (!r.category || r.category === targetCat))
                .map(r => pool.findIndex(q => q.word === r.question.word))
                .filter(idx => idx !== -1);
            if (wrongIndices.length > 0) {
@@ -2378,14 +2399,25 @@
        });
 
        exportWrongLinkBtn.addEventListener('click', () => {
+           const targetCat = getSessionCategoryKey();
+           const prevCat = appSettings.category;
+           const prevSelected = [...appSettings.selectedIndices];
            readSettingsFromUI();
-           const pool = getAllQuestionsForCategory(appSettings.category);
+           appSettings.category = targetCat;
+           const pool = getAllQuestionsForCategory(targetCat);
            const wrongIndices = resultsRecord
-               .filter(r => r.status !== 'independent')
+               .filter(r => r.status !== 'independent' && (!r.category || r.category === targetCat))
                .map(r => pool.findIndex(q => q.word === r.question.word))
                .filter(idx => idx !== -1);
-           if (wrongIndices.length === 0) return;
+           if (wrongIndices.length === 0) {
+               appSettings.category = prevCat;
+               appSettings.selectedIndices = prevSelected;
+               return;
+           }
+           appSettings.selectedIndices = wrongIndices;
            const shareUrl = buildPatientShareUrl(wrongIndices);
+           appSettings.category = prevCat;
+           appSettings.selectedIndices = prevSelected;
            copyUrlWithFeedback(shareUrl, exportWrongLinkBtn, '🎯 一鍵複製「今次錯題」病人連結');
        });
 
@@ -2728,11 +2760,20 @@
            startButton.textContent = '🔁 再練習全部題目';
        }
 
-       function startPracticeSession(questionList) {
+       function startPracticeSession(questionList, explicitCategory = null) {
            if(!checkRecognitionSupport()) return;
            stopFireworksCelebration();
            unlockSpeechSynthesis();
            requestWakeLock();
+
+           if (explicitCategory) {
+               lastSessionCategory = normalizeCategory(explicitCategory);
+           } else if (questionList && questionList.length > 0) {
+               const matchedCat = Object.keys(questionBanks).find(k =>
+                   questionBanks[k].items.some(it => it.word === questionList[0].word)
+               );
+               lastSessionCategory = matchedCat || normalizeCategory(appSettings.category);
+           }
 
            activeQuestions = [...questionList];
            shuffleArray(activeQuestions);
@@ -2753,10 +2794,20 @@
        startButton.addEventListener('click', () => startPracticeSession(getConfiguredQuestionSet()));
 
        reviewWrongButton.addEventListener('click', () => {
+           const targetCat = getSessionCategoryKey();
            const wrongQuestions = resultsRecord
-               .filter(item => item.status !== 'independent')
+               .filter(item => item.status !== 'independent' && (!item.category || item.category === targetCat))
                .map(item => item.question);
-           if (wrongQuestions.length > 0) startPracticeSession(wrongQuestions);
+           if (wrongQuestions.length > 0) {
+               appSettings.category = targetCat;
+               syncCategoryHeader();
+               if (!isPatientMode) {
+                   try {
+                       safeStorageSet(SETTINGS_STORAGE_KEY, JSON.stringify(appSettings));
+                   } catch (e) {}
+               }
+               startPracticeSession(wrongQuestions, targetCat);
+           }
        });
 
        cueButton.addEventListener('click', () => {
