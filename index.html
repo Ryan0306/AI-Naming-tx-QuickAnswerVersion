@@ -354,6 +354,9 @@
            color: #1e293b;
            cursor: pointer;
            user-select: none;
+           max-width: 100%;
+           box-sizing: border-box;
+           line-height: 1.3;
        }
        .check-chip input[type="checkbox"] {
            width: 17px;
@@ -373,11 +376,6 @@
            font-family: inherit;
            box-sizing: border-box;
            text-overflow: ellipsis;
-       }
-       .check-chip {
-           max-width: 100%;
-           box-sizing: border-box;
-           line-height: 1.3;
        }
        .setting-grid-2 {
            display: grid;
@@ -501,6 +499,27 @@
            margin-top: 16px;
            padding-top: 12px;
            border-top: 1px dashed #ccc;
+       }
+       .history-header-row {
+           display: flex;
+           justify-content: space-between;
+           align-items: center;
+           gap: 10px;
+       }
+       .btn-clear-all-records {
+           background: #fff5f5;
+           color: #b91c1c;
+           border: 1px solid #fecaca;
+           border-radius: 6px;
+           padding: 5px 10px;
+           font-size: 0.86em;
+           font-weight: bold;
+           cursor: pointer;
+           white-space: nowrap;
+           flex-shrink: 0;
+       }
+       .btn-clear-all-records:hover {
+           background: #fee2e2;
        }
        .history-item {
            display: flex;
@@ -728,7 +747,7 @@
            <div id="current-session-fields">
                <div class="therapist-field">
                    <label for="patient-name">訓練者姓名 / 床號 / 院舍（選填）：</label>
-                   <input type="text" id="patient-name" class="therapist-input" placeholder="例如：陳伯伯 / 床號 / 院舍">
+                   <input type="text" id="patient-name" class="therapist-input" placeholder="例如：陳X明 / 床號 / 院舍">
                </div>
                <div class="therapist-field">
                    <label>本次自動評估摘要：</label>
@@ -744,7 +763,10 @@
                </div>
            </div>
            <div class="history-section" id="history-section">
-               <strong>過往訓練存檔（最近 10 次｜自動即日清除）：</strong>
+               <div class="history-header-row">
+                   <strong>過往訓練存檔（全部本機存檔）：</strong>
+                   <button type="button" id="clear-all-records-btn" class="btn-clear-all-records" style="display:none;">🧹 清除全部存檔</button>
+               </div>
                <div id="history-list" style="margin-top:8px;"></div>
            </div>
        </div>
@@ -1157,8 +1179,12 @@
            try {
                if (window.localStorage) {
                    window.localStorage.setItem(key, String(val));
+                   return true;
                }
-           } catch (e) {}
+           } catch (e) {
+               return false;
+           }
+           return false;
        }
 
        /* ================= 練習設定組合（支援 URL 參數匯出 Patient Link） ================= */
@@ -1506,6 +1532,7 @@
        const copyReportBtn = document.getElementById('copy-report-btn');
        const historySection = document.getElementById('history-section');
        const historyList = document.getElementById('history-list');
+       const clearAllRecordsBtn = document.getElementById('clear-all-records-btn');
        const statusBadge = document.getElementById('status-badge');
        const summaryContainer = document.getElementById('summary-container');
        const summaryList = document.getElementById('summary-list');
@@ -2025,6 +2052,32 @@
            } catch(e) {}
        }
 
+       function stopAllTimersAndSpeech(abortRec = true) {
+           clearTimeout(timer);
+           clearTimeout(listenDelayTimer);
+           clearTimeout(speakFallbackTimer);
+           timer = null;
+           listenDelayTimer = null;
+           speakFallbackTimer = null;
+           speakCancelToken++;
+           isWaitingForAnswer = false;
+           isSpeakingNow = false;
+           if (abortRec) {
+               try { recognition?.abort(); } catch (e) {}
+           }
+           try {
+               if (synth && (synth.speaking || synth.pending)) synth.cancel();
+           } catch (e) {}
+       }
+
+       function getWrongQuestionIndices(targetCat = getSessionCategoryKey()) {
+           const pool = getAllQuestionsForCategory(targetCat);
+           return resultsRecord
+               .filter(r => r.status !== 'independent' && (!r.category || r.category === targetCat))
+               .map(r => pool.findIndex(q => q.word === r.question.word))
+               .filter(idx => idx !== -1);
+       }
+
        function startAnswerTimer(durationMs = appSettings.answerSec * 1000){
            if(correctAnswered || !isWaitingForAnswer) return;
            clearTimeout(timer);
@@ -2337,11 +2390,7 @@
        selectWrongItemsBtn.addEventListener('click', () => {
            const targetCat = getSessionCategoryKey();
            appSettings.category = targetCat;
-           const pool = getAllQuestionsForCategory(targetCat);
-           const wrongIndices = resultsRecord
-               .filter(r => r.status !== 'independent' && (!r.category || r.category === targetCat))
-               .map(r => pool.findIndex(q => q.word === r.question.word))
-               .filter(idx => idx !== -1);
+           const wrongIndices = getWrongQuestionIndices(targetCat);
            if (wrongIndices.length > 0) {
                appSettings.selectedIndices = wrongIndices;
                renderSettingsUI();
@@ -2404,11 +2453,7 @@
            const prevSelected = [...appSettings.selectedIndices];
            readSettingsFromUI();
            appSettings.category = targetCat;
-           const pool = getAllQuestionsForCategory(targetCat);
-           const wrongIndices = resultsRecord
-               .filter(r => r.status !== 'independent' && (!r.category || r.category === targetCat))
-               .map(r => pool.findIndex(q => q.word === r.question.word))
-               .filter(idx => idx !== -1);
+           const wrongIndices = getWrongQuestionIndices(targetCat);
            if (wrongIndices.length === 0) {
                appSettings.category = prevCat;
                appSettings.selectedIndices = prevSelected;
@@ -2430,8 +2475,7 @@
            }
            stopFireworksCelebration();
            releaseWakeLock();
-           try { recognition?.abort(); } catch (e) {}
-           try { if (synth && (synth.speaking || synth.pending)) synth.cancel(); } catch (e) {}
+           stopAllTimersAndSpeech(true);
 
            const chosenSet = getConfiguredQuestionSet();
            activeQuestions = chosenSet;
@@ -2468,7 +2512,7 @@
        });
        /* ======================================================================== */
 
-       /* ================= 治療師記錄頁邏輯（自動即日清除 + 逐筆刪除） ================= */
+       /* ================= 治療師記錄頁邏輯（本機存檔 + 逐筆刪除） ================= */
        function getTodayKey() {
            const d = new Date();
            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -2476,13 +2520,8 @@
 
        function loadTodayRecords() {
            try {
-               const today = getTodayKey();
                const raw = JSON.parse(safeStorageGet(STORAGE_KEY) || '[]');
-               const todayOnly = raw.filter(item => item.dayKey === today);
-               if (todayOnly.length !== raw.length) {
-                   safeStorageSet(STORAGE_KEY, JSON.stringify(todayOnly));
-               }
-               return todayOnly;
+               return Array.isArray(raw) ? raw : [];
            } catch (e) {
                return [];
            }
@@ -2532,22 +2571,42 @@
            return report;
        }
 
+       function clearAllRecords() {
+           try {
+               safeStorageSet(STORAGE_KEY, JSON.stringify([]));
+               renderHistoryList();
+           } catch (e) {}
+       }
+
+       if (clearAllRecordsBtn) {
+           clearAllRecordsBtn.addEventListener('click', () => {
+               const saved = loadTodayRecords();
+               if (saved.length === 0) return;
+               if (confirm(`確定要一次過清除全部 ${saved.length} 筆本機訓練存檔嗎？此動作無法復原。`)) {
+                   clearAllRecords();
+               }
+           });
+       }
+
        function renderHistoryList() {
            const saved = loadTodayRecords();
            historySection.style.display = 'block';
            historyList.innerHTML = '';
+           if (clearAllRecordsBtn) {
+               clearAllRecordsBtn.style.display = saved.length > 0 ? 'inline-block' : 'none';
+           }
 
            if (saved.length === 0) {
                const emptyDiv = document.createElement('div');
                emptyDiv.style.color = '#777';
                emptyDiv.style.fontSize = '0.95em';
                emptyDiv.style.padding = '6px 0';
-               emptyDiv.textContent = '今日暫時未有已儲存嘅訓練記錄。';
+               emptyDiv.textContent = '暫時未有已儲存嘅本機訓練記錄。';
                historyList.appendChild(emptyDiv);
                return;
            }
 
-           saved.slice(0, 10).forEach((entry, idx) => {
+           saved.forEach((entry, idx) => {
                const div = document.createElement('div');
                div.className = 'history-item';
 
@@ -2643,9 +2702,12 @@
                    summary,
                    fullReport: buildClinicalReportText()
                });
-               safeStorageSet(STORAGE_KEY, JSON.stringify(saved.slice(0, 10)));
+               const persisted = safeStorageSet(STORAGE_KEY, JSON.stringify(saved));
                renderHistoryList();
 
+               if (!persisted) {
+                   alert('⚠️ 瀏覽器本機儲存空間可能已滿或受限，記錄已暫存於目前分頁，建議清理部分舊存檔。');
+               }
                saveRecordBtn.textContent = '✅ 已儲存記錄';
                setTimeout(() => { saveRecordBtn.textContent = '💾 儲存本機記錄'; }, 2000);
            } catch (e) {
@@ -2814,14 +2876,7 @@
            if(correctAnswered || cueLock || isRepeatStage) return;
            cueLock = true;
            setTimeout(() => { cueLock = false; }, 800);
-           isWaitingForAnswer = false;
-           clearTimeout(timer);
-           clearTimeout(listenDelayTimer);
-           clearTimeout(speakFallbackTimer);
-           speakCancelToken++;
-           try{ recognition?.abort(); }catch(e){}
-           try{ if(synth && synth.speaking) synth.cancel(); }catch(e){}
-           isSpeakingNow = false;
+           stopAllTimersAndSpeech(true);
            setVisualStatus('idle');
            setTimeout(moveToNextCue, 100);
        });
