@@ -695,6 +695,13 @@
                        </select>
                    </div>
                    <div class="setting-row">
+                       <label class="setting-row-label" for="sel-language">3a. 練習語言（TTS 與語音辨識）：</label>
+                       <select id="sel-language" class="setting-select">
+                           <option value="zh-HK" selected>廣東話（粵語，預設）</option>
+                           <option value="zh-CN">普通話（國語）</option>
+                       </select>
+                   </div>
+                   <div class="setting-row">
                        <label class="setting-row-label" for="sel-speech-rate">3c. 語音朗讀速度（僅治療師可調）：</label>
                        <select id="sel-speech-rate" class="setting-select">
                            <option value="0.72">0.72x（甚慢，適合嚴重理解或構音困難）</option>
@@ -1189,11 +1196,145 @@
 
        /* ================= 練習設定組合（支援 URL 參數匯出 Patient Link） ================= */
        let isPatientMode = false;
+       function normalizeLanguage(lang) {
+           if (!lang) return 'zh-HK';
+           const s = String(lang).trim();
+           if (s === 'zh-CN' || s === 'cmn' || s === 'mandarin' || s === 'm' || s.toLowerCase() === 'zh-cn') {
+               return 'zh-CN';
+           }
+           return 'zh-HK';
+       }
+
+       function getLanguageLabel(lang = appSettings.language) {
+           return normalizeLanguage(lang) === 'zh-CN' ? '普通話' : '廣東話';
+       }
+
+       function getSpeechLocale(lang = appSettings.language) {
+           return normalizeLanguage(lang) === 'zh-CN' ? 'zh-CN' : 'zh-HK';
+       }
+
+       function getVoiceMatchCandidates(lang = appSettings.language) {
+           if (normalizeLanguage(lang) === 'zh-CN') {
+               return {
+                   primary: v => {
+                       const l = (v.lang || '').toLowerCase();
+                       return l.includes('zh-cn') || l.includes('cmn') || l.includes('zh_cn');
+                   },
+                   secondary: v => {
+                       const l = (v.lang || '').toLowerCase();
+                       return l.includes('zh-tw') || l.includes('zh');
+                   },
+                   preferredNameRegex: /tingting|xiaoxiao|yunxi|enhanced|premium|natural/i
+               };
+           }
+           return {
+               primary: v => {
+                   const l = (v.lang || '').toLowerCase();
+                   return l.includes('zh-hk') || l.includes('yue') || l.includes('zh_hk');
+               },
+               secondary: v => {
+                   const l = (v.lang || '').toLowerCase();
+                   return l.includes('zh-tw') || l.includes('zh');
+               },
+               preferredNameRegex: /sinji|enhanced|premium|natural/i
+           };
+       }
+
+       function getPromptText(key, params = {}) {
+           const isMandarin = normalizeLanguage(appSettings.language) === 'zh-CN';
+           if (isMandarin) {
+               switch (key) {
+                   case 'ask_what_is_this':
+                       return '这是什么？';
+                   case 'phonemic_intro':
+                       return '提示一下，这个字是';
+                   case 'choice_prompt':
+                       return `这是${params.a}，还是${params.b}？`;
+                   case 'choice_display':
+                       return `是「${params.a}」还是「${params.b}」？`;
+                   case 'repeat_prompt':
+                       return `这是${params.word}，你试着读一次，${params.word}`;
+                   case 'repeat_timeout':
+                       return `没关系，记住这是${params.word}，我们试试下一题`;
+                   case 'praise_independent': {
+                       const list = ['对啦', '真棒', '答对了', '没错'];
+                       const p = list[Math.floor(Math.random() * list.length)];
+                       return `${p}！这就是${params.word}`;
+                   }
+                   case 'praise_repeat': {
+                       const list = [
+                           `对啦！读得很清楚，这就是${params.word}`,
+                           `真棒！跟得非常准，是${params.word}`,
+                           `没错！很标准，这就是${params.word}`
+                       ];
+                       return list[Math.floor(Math.random() * list.length)];
+                   }
+                   case 'loading_image':
+                       return '⏳ 加载图片中，请稍候...';
+                   case 'image_error':
+                       return `⚠️ 网络较慢或找不到图片：${params.src}`;
+                   case 'complete_full_msg':
+                       return '太厉害了！满分完成练习！';
+                   case 'complete_normal_msg':
+                       return '做得非常好，完成练习啦！';
+                   case 'complete_full_speech':
+                       return '太厉害了！你全部都自己答对了，满分完成这个练习！';
+                   case 'complete_normal_speech':
+                       return '做得非常好，我们已经完成这个练习啦！';
+                   default:
+                       return '';
+               }
+           }
+
+           switch (key) {
+               case 'ask_what_is_this':
+                   return '呢個咩嚟架？';
+               case 'phonemic_intro':
+                   return '提示一下，呢個係';
+               case 'choice_prompt':
+                   return `呢個係${params.a}，定係${params.b}呀？`;
+               case 'choice_display':
+                   return `係「${params.a}」定係「${params.b}」？`;
+               case 'repeat_prompt':
+                   return `呢個係${params.word}，你試下讀一次，${params.word}`;
+               case 'repeat_timeout':
+                   return `唔緊要，記住呢個係${params.word}，我哋試下下一題`;
+               case 'praise_independent': {
+                   const list = ['啱喇', '好叻呀', '答啱晒', '冇錯'];
+                   const p = list[Math.floor(Math.random() * list.length)];
+                   return `${p}！呢個就係${params.word}`;
+               }
+               case 'praise_repeat': {
+                   const list = [
+                       `啱喇！讀得好清楚，呢個就係${params.word}`,
+                       `好叻呀！跟得非常之啱，係${params.word}`,
+                       `冇錯！好標準呀，呢個就係${params.word}`
+                   ];
+                   return list[Math.floor(Math.random() * list.length)];
+               }
+               case 'loading_image':
+                   return '⏳ 載入圖片中，請稍候...';
+               case 'image_error':
+                   return `⚠️ 網絡較慢或找不到圖片：${params.src}`;
+               case 'complete_full_msg':
+                   return '太犀利喇！滿分完成練習！';
+               case 'complete_normal_msg':
+                   return '做得非常好，完成練習喇！';
+               case 'complete_full_speech':
+                   return '太犀利喇！你全部都自己答啱晒，滿分完成呢個練習！';
+               case 'complete_normal_speech':
+                   return '做得非常好，我哋已經完成呢個練習喇！';
+               default:
+                   return '';
+           }
+       }
+
        let appSettings = {
            category: 'fruit',
            cues: ['phonemic', 'semantic', 'choice'],
            order: DEFAULT_CUE_ORDER,
            trigger: 'auto',
+           language: 'zh-HK', // 'zh-HK' | 'zh-CN'
            speechFallback: 'auto', // 'auto' | 'always' | 'off'
            speechRate: 0.92,
            answerSec: DEFAULT_ANSWER_SEC,
@@ -1267,14 +1408,19 @@
 
            isPatientMode = true;
 
-           let catCode, cueCode, orderCode, trigCode, fbCode, spCode, ansRaw, repRaw, itemsRaw;
-           if (parts.length >= 9) {
+           let catCode, cueCode, orderCode, trigCode, langCode, fbCode, spCode, ansRaw, repRaw, itemsRaw;
+           if (parts.length >= 10) {
+               [catCode, cueCode, orderCode, trigCode, langCode, fbCode, spCode, ansRaw, repRaw, itemsRaw = ''] = parts;
+           } else if (parts.length >= 9) {
                [catCode, cueCode, orderCode, trigCode, fbCode, spCode, ansRaw, repRaw, itemsRaw = ''] = parts;
+               langCode = 'hk';
            } else {
                [catCode, cueCode, orderCode, trigCode, fbCode, ansRaw, repRaw, itemsRaw = ''] = parts;
+               langCode = 'hk';
                spCode = '92';
            }
            appSettings.category = normalizeCategory(COMPACT_CAT_MAP[catCode] || catCode || 'fruit');
+           appSettings.language = (langCode === 'cn' || langCode === 'zh-CN' || langCode === 'cmn') ? 'zh-CN' : 'zh-HK';
 
            if (cueCode === 'n' || cueCode === 'none') {
                appSettings.cues = [];
@@ -1336,7 +1482,7 @@
                isPatientMode = true;
            }
 
-           const hasCustomParams = params.has('p') || params.has('cat') || params.has('c') || params.has('o') || params.has('t') || params.has('fb') || params.has('sr') || params.has('a') || params.has('r') || params.has('i');
+           const hasCustomParams = params.has('p') || params.has('cat') || params.has('c') || params.has('o') || params.has('t') || params.has('lang') || params.has('l') || params.has('fb') || params.has('sr') || params.has('a') || params.has('r') || params.has('i');
            if (!hasCustomParams) {
                if (!isPatientMode) {
                    try {
@@ -1413,6 +1559,11 @@
                appSettings.trigger = (params.get('t') === 'm' || params.get('t') === 'manual') ? 'manual' : 'auto';
            }
 
+           if (params.has('lang') || params.has('l')) {
+               const rawLang = (params.get('lang') || params.get('l') || '').trim();
+               appSettings.language = normalizeLanguage(rawLang);
+           }
+
            if (params.has('fb')) {
                const fbParam = params.get('fb').trim().toLowerCase();
                if (fbParam === '1' || fbParam === 'always' || fbParam === 'on') {
@@ -1472,6 +1623,7 @@
            const cueCode = seq.length > 0 ? seq.map(c => charMap[c]).join('') : 'n';
            const orderCode = orderCodeMap[normalizeCueOrder(appSettings.order)] || 'scp';
            const trigCode = appSettings.trigger === 'manual' ? 'm' : 'a';
+           const langCode = normalizeLanguage(appSettings.language) === 'zh-CN' ? 'cn' : 'hk';
            const fbMap = { auto: 'a', always: 'y', off: 'o' };
            const fbCode = fbMap[appSettings.speechFallback] || 'a';
            const rateCodeMap = { 0.72: '72', 0.82: '82', 0.92: '92', 1.05: '105' };
@@ -1485,7 +1637,7 @@
                defaultIndices.every((v, idx) => indices[idx] === v);
            const itemsCode = isAllSelected ? 'all' : indices.join(',');
 
-           return `${base}#s=${catCode}~${cueCode}~${orderCode}~${trigCode}~${fbCode}~${spCode}~${appSettings.answerSec}~${appSettings.repeatSec}~${itemsCode}`;
+           return `${base}#s=${catCode}~${cueCode}~${orderCode}~${trigCode}~${langCode}~${fbCode}~${spCode}~${appSettings.answerSec}~${appSettings.repeatSec}~${itemsCode}`;
        }
 
        parseSettingsFromUrl();
@@ -1546,6 +1698,7 @@
        const chkCueChoice = document.getElementById('chk-cue-choice');
        const selCueOrder = document.getElementById('sel-cue-order');
        const selCueTrigger = document.getElementById('sel-cue-trigger');
+       const selLanguage = document.getElementById('sel-language');
        const selSpeechFallback = document.getElementById('sel-speech-fallback');
        const selSpeechRate = document.getElementById('sel-speech-rate');
        const manualFallbackBar = document.getElementById('manual-speech-fallback-bar');
@@ -1737,21 +1890,17 @@
            if (!synth) return;
            try {
                const voices = synth.getVoices() || [];
-               const hkVoices = voices.filter(v => {
-                   const lang = (v.lang || '').toLowerCase();
-                   return lang.includes('zh-hk') || lang.includes('yue');
-               });
-               const fallbackVoices = hkVoices.length > 0
-                   ? hkVoices
-                   : voices.filter(v => {
-                       const lang = (v.lang || '').toLowerCase();
-                       return lang.includes('zh-tw') || lang.includes('zh');
-                   });
-               if (fallbackVoices.length > 0) {
+               const matcher = getVoiceMatchCandidates(appSettings.language);
+               const primaryVoices = voices.filter(matcher.primary);
+               const candidateVoices = primaryVoices.length > 0
+                   ? primaryVoices
+                   : voices.filter(matcher.secondary);
+               if (candidateVoices.length > 0) {
                    preferredVoice =
-                       fallbackVoices.find(v => /enhanced|premium|natural/i.test(v.name)) ||
-                       fallbackVoices.find(v => /sinji/i.test(v.name)) ||
-                       fallbackVoices[0];
+                       candidateVoices.find(v => matcher.preferredNameRegex.test(v.name)) ||
+                       candidateVoices[0];
+               } else {
+                   preferredVoice = null;
                }
            } catch (e) {}
        }
@@ -1765,7 +1914,7 @@
            try {
                loadBestCantoneseVoice();
                const silentUtt = new SpeechSynthesisUtterance(' ');
-               silentUtt.lang = 'zh-HK';
+               silentUtt.lang = getSpeechLocale(appSettings.language);
                if (preferredVoice) silentUtt.voice = preferredVoice;
                silentUtt.volume = 0;
                synth.speak(silentUtt);
@@ -1923,7 +2072,7 @@
                }catch(e){}
            }
            recognition = new SpeechRec();
-           recognition.lang = 'zh-HK';
+           recognition.lang = getSpeechLocale(appSettings.language);
            recognition.interimResults = true;
            recognition.continuous = false;
 
@@ -1968,8 +2117,9 @@
        }
 
        function createNaturalUtterance(txt, rate = 0.92, pitch = 1.08) {
+           loadBestCantoneseVoice();
            const u = new SpeechSynthesisUtterance(txt);
-           u.lang = 'zh-HK';
+           u.lang = getSpeechLocale(appSettings.language);
            if (preferredVoice) u.voice = preferredVoice;
            u.rate = rate;
            u.pitch = pitch;
@@ -2013,7 +2163,7 @@
 
                if(currentCueType === 'phonemic' && text === ""){
                     const ch = activeQuestions[currentQuestionIndex].phonemic_cue;
-                    const a = createNaturalUtterance("提示一下，呢個係", 0.92, 1.08);
+                    const a = createNaturalUtterance(getPromptText("phonemic_intro"), 0.92, 1.08);
                     const b = createNaturalUtterance(ch, 0.6, 1.05);
                     a.onend = () => {
                         setTimeout(() => {
@@ -2228,8 +2378,7 @@
            isRepeatStage = false;
            hideChoiceOptions();
            messageElement.textContent = w;
-           const praise = ["啱喇", "好叻呀", "答啱晒", "冇錯"][Math.floor(Math.random()*4)];
-           speak(`${praise}！呢個就係${w}`, () => setTimeout(moveToNextQuestion, 900), false);
+           speak(getPromptText("praise_independent", { word: w }), () => setTimeout(moveToNextQuestion, 900), false);
        }
 
        function handleRepeatCorrect(w){
@@ -2238,12 +2387,7 @@
            isRepeatStage = false;
            hideChoiceOptions();
            messageElement.textContent = w;
-           const praise = [
-               `啱喇！讀得好清楚，呢個就係${w}`,
-               `好叻呀！跟得非常之啱，係${w}`,
-               `冇錯！好標準呀，呢個就係${w}`
-           ][Math.floor(Math.random()*3)];
-           speak(praise, () => setTimeout(moveToNextQuestion, 900), false);
+           speak(getPromptText("praise_repeat", { word: w }), () => setTimeout(moveToNextQuestion, 900), false);
        }
 
        function handleRepeatTimeout(){
@@ -2253,7 +2397,7 @@
            currentCueLevel = 0;
            currentCueType = null;
            hideChoiceOptions();
-           speak(`唔緊要，記住呢個係${q.word}，我哋試下下一題`, () => setTimeout(moveToNextQuestion, 800), false);
+           speak(getPromptText("repeat_timeout", { word: q.word }), () => setTimeout(moveToNextQuestion, 800), false);
        }
 
        function moveToNextCue(){
@@ -2282,9 +2426,9 @@
                    speak(q.semantic_cue, () => startAnswerTimer(appSettings.answerSec * 1000), true);
                } else if (nextCue === 'choice') {
                    const opts = getChoicePair(q);
-                   messageElement.textContent = `係「${opts[0]}」定係「${opts[1]}」？`;
+                   messageElement.textContent = getPromptText('choice_display', { a: opts[0], b: opts[1] });
                    beginImmediateListening();
-                   speak(`呢個係${opts[0]}，定係${opts[1]}呀？`, () => startAnswerTimer(appSettings.answerSec * 1000), true);
+                   speak(getPromptText('choice_prompt', { a: opts[0], b: opts[1] }), () => startAnswerTimer(appSettings.answerSec * 1000), true);
                }
            } else {
                currentCueType = null;
@@ -2303,7 +2447,7 @@
            messageElement.textContent = w;
            renderManualSpeechFallback();
            beginImmediateListening();
-           speak(`呢個係${w}，你試下讀一次，${w}`, () => startAnswerTimer(appSettings.repeatSec * 1000), true);
+           speak(getPromptText("repeat_prompt", { word: w }), () => startAnswerTimer(appSettings.repeatSec * 1000), true);
        }
 
        function moveToNextQuestion(){
@@ -2354,7 +2498,7 @@
                    clearTimeout(guardTimer);
                    imgEl.onload = null;
                    imgEl.onerror = null;
-                   messageElement.textContent = `⚠️ 網絡較慢或找不到圖片：${targetSrc}`;
+                   messageElement.textContent = getPromptText("image_error", { src: targetSrc });
                    resolve();
                };
 
@@ -2381,7 +2525,7 @@
            const cachedImg = preloadedImageCache[q.image];
            if (!cachedImg || !cachedImg.complete || cachedImg.naturalWidth === 0) {
                imageElement.style.display = 'none';
-               messageElement.textContent = "⏳ 載入圖片中，請稍候...";
+               messageElement.textContent = getPromptText("loading_image");
                await preloadImageAsset(q.image, 3);
            }
 
@@ -2389,7 +2533,7 @@
            await waitForImageDisplayed(imageElement, q.image);
 
            beginImmediateListening();
-           speak("呢個咩嚟架？", () => startAnswerTimer(appSettings.answerSec * 1000), true);
+           speak(getPromptText("ask_what_is_this"), () => startAnswerTimer(appSettings.answerSec * 1000), true);
        }
 
        /* ================= 設定組合同步與匯出病人專用連結 ================= */
@@ -2404,6 +2548,10 @@
            chkCueChoice.checked = appSettings.cues.includes('choice');
            selCueOrder.value = normalizeCueOrder(appSettings.order);
            selCueTrigger.value = appSettings.trigger;
+           if (selLanguage) {
+               appSettings.language = normalizeLanguage(appSettings.language);
+               selLanguage.value = appSettings.language;
+           }
            if (selSpeechFallback) selSpeechFallback.value = appSettings.speechFallback || 'auto';
            if (selSpeechRate) {
                const rateStr = String(appSettings.speechRate || 0.92);
@@ -2445,6 +2593,10 @@
            appSettings.cues = cues;
            appSettings.order = normalizeCueOrder(selCueOrder.value);
            appSettings.trigger = selCueTrigger.value;
+           if (selLanguage) {
+               appSettings.language = normalizeLanguage(selLanguage.value);
+               loadBestCantoneseVoice();
+           }
            if (selSpeechFallback) appSettings.speechFallback = selSpeechFallback.value || 'auto';
            if (selSpeechRate) appSettings.speechRate = parseFloat(selSpeechRate.value) || 0.92;
            appSettings.answerSec = parseInt(selAnsSec.value, 10) || DEFAULT_ANSWER_SEC;
@@ -2471,7 +2623,7 @@
            updateProgress();
        });
 
-       [chkCuePhonemic, chkCueSemantic, chkCueChoice, selCueOrder, selCueTrigger, selSpeechFallback, selSpeechRate, selAnsSec, selRepSec].filter(Boolean).forEach(el => {
+       [chkCuePhonemic, chkCueSemantic, chkCueChoice, selCueOrder, selCueTrigger, selLanguage, selSpeechFallback, selSpeechRate, selAnsSec, selRepSec].filter(Boolean).forEach(el => {
            el.addEventListener('change', readSettingsFromUI);
        });
 
@@ -2501,6 +2653,7 @@
                cues: ['phonemic', 'semantic', 'choice'],
                order: DEFAULT_CUE_ORDER,
                trigger: 'auto',
+               language: 'zh-HK',
                speechFallback: 'auto',
                speechRate: 0.92,
                answerSec: DEFAULT_ANSWER_SEC,
@@ -2654,7 +2807,7 @@
            let report = `【命名訓練記錄｜類別：${getCategoryBank(appSettings.category).label}】\n`;
            if (pName) report += `訓練者：${pName}\n`;
            report += `日期時間：${dateStr}\n`;
-           report += `參數設定：作答${appSettings.answerSec}秒｜提示：${seqText}\n`;
+           report += `參數設定：語言${getLanguageLabel(appSettings.language)}｜作答${appSettings.answerSec}秒｜提示：${seqText}\n`;
            report += `自主命名正確率：${indList.length}/${activeQuestions.length} (${accRate}%)\n`;
            report += `連提示總正確率：${indList.length + cueList.length}/${activeQuestions.length} (${totalPassRate}%)\n`;
            report += `----------------------------\n`;
@@ -2925,12 +3078,12 @@
                saveSessionRecord({ isAuto: true, silentOnStorageWarning: true });
            }
 
-           messageElement.textContent = isFullScore ? "太犀利喇！滿分完成練習！" : "做得非常好，完成練習喇！";
+           messageElement.textContent = isFullScore ? getPromptText("complete_full_msg") : getPromptText("complete_normal_msg");
            renderSummaryTable();
 
            const closingSpeech = isFullScore
-               ? "太犀利喇！你全部都自己答啱晒，滿分完成呢個練習！"
-               : "做得非常好，我哋已經完成呢個練習喇！";
+               ? getPromptText("complete_full_speech")
+               : getPromptText("complete_normal_speech");
            speak(closingSpeech, null, false);
 
            startButton.style.display = 'block';
