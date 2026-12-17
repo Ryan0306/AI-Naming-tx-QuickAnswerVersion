@@ -1664,8 +1664,52 @@
            }
        }
 
-       function preloadImages() {
-           Object.values(questionBanks).forEach(bank => bank.items.forEach(q => { new Image().src = q.image; }));
+       const preloadedImageCache = {};
+
+       function preloadImageAsset(srcUrl, retries = 2) {
+           if (!srcUrl) return Promise.resolve();
+           if (preloadedImageCache[srcUrl] && preloadedImageCache[srcUrl].complete && preloadedImageCache[srcUrl].naturalWidth > 0) {
+               return Promise.resolve(preloadedImageCache[srcUrl]);
+           }
+           return new Promise((resolve) => {
+               const img = new Image();
+               img.decoding = 'async';
+               let attempt = 0;
+
+               function tryLoad() {
+                   attempt++;
+                   const cacheBuster = attempt > 1 ? (srcUrl.includes('?') ? '&' : '?') + '_r=' + Date.now() + '_' + attempt : srcUrl;
+                   img.onload = () => {
+                       preloadedImageCache[srcUrl] = img;
+                       if (typeof img.decode === 'function') {
+                           img.decode().then(() => resolve(img)).catch(() => resolve(img));
+                       } else {
+                           resolve(img);
+                       }
+                   };
+                   img.onerror = () => {
+                       if (attempt <= retries) {
+                           setTimeout(tryLoad, 500 * attempt);
+                       } else {
+                           resolve(img);
+                       }
+                   };
+                   img.src = cacheBuster;
+               }
+               tryLoad();
+           });
+       }
+
+       function preloadImages(priorityCategory = null) {
+           const entries = Object.entries(questionBanks);
+           if (priorityCategory) {
+               entries.sort(([kA], [kB]) => (kA === priorityCategory ? -1 : kB === priorityCategory ? 1 : 0));
+           }
+           entries.forEach(([, bank]) => {
+               bank.items.forEach(q => {
+                   preloadImageAsset(q.image, 2);
+               });
+           });
        }
 
        async function requestWakeLock() {
@@ -2279,19 +2323,70 @@
            else handleCompletion();
        }
 
-       function loadQuestion(i){
+       function waitForImageDisplayed(imgEl, targetSrc) {
+           return new Promise((resolve) => {
+               let settled = false;
+               const finish = () => {
+                   if (settled) return;
+                   settled = true;
+                   clearTimeout(guardTimer);
+                   imgEl.onload = null;
+                   imgEl.onerror = null;
+                   const finishAfterPaint = () => {
+                       if (typeof requestAnimationFrame === 'function') {
+                           requestAnimationFrame(() => requestAnimationFrame(resolve));
+                       } else {
+                           setTimeout(resolve, 30);
+                       }
+                   };
+                   if (typeof imgEl.decode === 'function') {
+                       imgEl.decode().then(finishAfterPaint).catch(finishAfterPaint);
+                   } else {
+                       finishAfterPaint();
+                   }
+               };
+
+               const guardTimer = setTimeout(finish, 4000);
+               imgEl.onload = finish;
+               imgEl.onerror = () => {
+                   if (settled) return;
+                   settled = true;
+                   clearTimeout(guardTimer);
+                   imgEl.onload = null;
+                   imgEl.onerror = null;
+                   messageElement.textContent = `⚠️ 網絡較慢或找不到圖片：${targetSrc}`;
+                   resolve();
+               };
+
+               imgEl.src = targetSrc;
+               imgEl.style.display = 'block';
+
+               if (imgEl.complete && imgEl.naturalWidth > 0) {
+                   finish();
+               }
+           });
+       }
+
+       async function loadQuestion(i){
            const q = activeQuestions[i];
-           imageElement.onerror = () => {
-               imageElement.onerror = null;
-               messageElement.textContent = `⚠️ 找不到圖片：${q.image}`;
-           };
-           imageElement.src = q.image;
-           imageElement.style.display = 'block';
            const cueSeq = getActiveCueSequence(q);
            cueButton.style.display = cueSeq.length > 0 ? 'block' : 'none';
-           messageElement.textContent = "";
            hideChoiceOptions();
            renderManualSpeechFallback();
+
+           if (activeQuestions[i + 1]) {
+               preloadImageAsset(activeQuestions[i + 1].image, 2);
+           }
+
+           const cachedImg = preloadedImageCache[q.image];
+           if (!cachedImg || !cachedImg.complete || cachedImg.naturalWidth === 0) {
+               imageElement.style.display = 'none';
+               messageElement.textContent = "⏳ 載入圖片中，請稍候...";
+               await preloadImageAsset(q.image, 3);
+           }
+
+           messageElement.textContent = "";
+           await waitForImageDisplayed(imageElement, q.image);
 
            beginImmediateListening();
            speak("呢個咩嚟架？", () => startAnswerTimer(appSettings.answerSec * 1000), true);
@@ -2684,34 +2779,49 @@
            therapistAutoReport.textContent = buildClinicalReportText();
        });
 
-       saveRecordBtn.addEventListener('click', () => {
+       let autoSavedCurrentSession = false;
+
+       function saveSessionRecord({ isAuto = false, silentOnStorageWarning = false } = {}) {
            try {
                const saved = loadTodayRecords();
                const now = new Date();
                const dateStr = now.toLocaleDateString('zh-HK') + ' ' + now.toLocaleTimeString('zh-HK', {hour: '2-digit', minute:'2-digit'});
                const indCount = resultsRecord.filter(r => r.status === 'independent').length;
                const cueCount = resultsRecord.filter(r => r.status === 'cued').length;
-               const pName = patientNameInput.value.trim() || '未填寫資料';
+               const defaultName = isAuto ? '病人自助完成（未填姓名）' : '未填寫資料';
+               const pName = patientNameInput.value.trim() || defaultName;
+               const autoTag = isAuto ? '｜自動存檔' : '';
                const noteStr = therapistNotesInput.value.trim() ? `｜備註：${therapistNotesInput.value.trim()}` : '';
-               const summary = `[${dateStr}] ${pName} — 自主 ${indCount}/${activeQuestions.length}，提示 ${cueCount}/${activeQuestions.length}${noteStr}`;
+               const summary = `[${dateStr}] ${pName} — 自主 ${indCount}/${activeQuestions.length}，提示 ${cueCount}/${activeQuestions.length}${autoTag}${noteStr}`;
 
                saved.unshift({
                    id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                    dayKey: getTodayKey(),
                    date: dateStr,
+                   isAuto: Boolean(isAuto),
                    summary,
                    fullReport: buildClinicalReportText()
                });
                const persisted = safeStorageSet(STORAGE_KEY, JSON.stringify(saved));
                renderHistoryList();
 
-               if (!persisted) {
+               if (!persisted && !silentOnStorageWarning) {
                    alert('⚠️ 瀏覽器本機儲存空間可能已滿或受限，記錄已暫存於目前分頁，建議清理部分舊存檔。');
                }
+               return true;
+           } catch (e) {
+               if (!silentOnStorageWarning) {
+                   alert('儲存失敗，瀏覽器可能處於無痕模式。');
+               }
+               return false;
+           }
+       }
+
+       saveRecordBtn.addEventListener('click', () => {
+           const ok = saveSessionRecord({ isAuto: false, silentOnStorageWarning: false });
+           if (ok) {
                saveRecordBtn.textContent = '✅ 已儲存記錄';
                setTimeout(() => { saveRecordBtn.textContent = '💾 儲存本機記錄'; }, 2000);
-           } catch (e) {
-               alert('儲存失敗，瀏覽器可能處於無痕模式。');
            }
        });
 
@@ -2810,6 +2920,11 @@
            const independentCount = resultsRecord.filter(r => r.status === 'independent').length;
            const isFullScore = (independentCount === activeQuestions.length);
 
+           if (isPatientMode && resultsRecord.length > 0 && !autoSavedCurrentSession) {
+               autoSavedCurrentSession = true;
+               saveSessionRecord({ isAuto: true, silentOnStorageWarning: true });
+           }
+
            messageElement.textContent = isFullScore ? "太犀利喇！滿分完成練習！" : "做得非常好，完成練習喇！";
            renderSummaryTable();
 
@@ -2847,6 +2962,7 @@
            summaryContainer.style.display = 'none';
            therapistNotesInput.value = '';
            resultsRecord = [];
+           autoSavedCurrentSession = false;
            currentQuestionIndex = -1;
            progressBarElement.style.backgroundColor = '#ffc107';
            updateProgress();
@@ -2885,7 +3001,7 @@
            activeQuestions = getConfiguredQuestionSet();
            syncCategoryHeader();
            updateProgress();
-           preloadImages();
+           preloadImages(appSettings.category);
 
            if (isPatientMode) {
                quickRecordsBtn.style.display = 'none';
