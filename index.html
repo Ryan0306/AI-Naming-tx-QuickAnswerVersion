@@ -710,6 +710,13 @@
                            <option value="1.05">1.05x（稍快）</option>
                        </select>
                    </div>
+                   <div class="setting-row">
+                       <label class="setting-row-label" for="sel-barge-in">3d. 播音期間搶答：</label>
+                       <select id="sel-barge-in" class="setting-select">
+                           <option value="on" selected>開啟（可隨時搶答，預設）</option>
+                           <option value="off">關閉（等讀完先聽答，減回音）</option>
+                       </select>
+                   </div>
                </div>
 
                <div class="setting-grid-2">
@@ -1337,6 +1344,7 @@
            language: 'zh-HK', // 'zh-HK' | 'zh-CN'
            speechFallback: 'auto', // 'auto' | 'always' | 'off'
            speechRate: 0.92,
+           bargeIn: 'on', // 'on' | 'off' (搶答開關)
            answerSec: DEFAULT_ANSWER_SEC,
            repeatSec: DEFAULT_REPEAT_SEC,
            selectedIndices: [0, 1, 2, 3, 4, 5]
@@ -1408,16 +1416,21 @@
 
            isPatientMode = true;
 
-           let catCode, cueCode, orderCode, trigCode, langCode, fbCode, spCode, ansRaw, repRaw, itemsRaw;
-           if (parts.length >= 10) {
+           let catCode, cueCode, orderCode, trigCode, langCode, fbCode, spCode, biCode, ansRaw, repRaw, itemsRaw;
+           if (parts.length >= 11) {
+               [catCode, cueCode, orderCode, trigCode, langCode, fbCode, spCode, biCode, ansRaw, repRaw, itemsRaw = ''] = parts;
+           } else if (parts.length >= 10) {
                [catCode, cueCode, orderCode, trigCode, langCode, fbCode, spCode, ansRaw, repRaw, itemsRaw = ''] = parts;
+               biCode = '1';
            } else if (parts.length >= 9) {
-               [catCode, cueCode, orderCode, trigCode, fbCode, spCode, ansRaw, repRaw, itemsRaw = ''] = parts;
+               [catCode, cueCode, orderCode, trigCode, langCode, fbCode, spCode, ansRaw, repRaw, itemsRaw = ''] = parts;
                langCode = 'hk';
+               biCode = '1';
            } else {
-               [catCode, cueCode, orderCode, trigCode, fbCode, ansRaw, repRaw, itemsRaw = ''] = parts;
+               [catCode, cueCode, orderCode, trigCode, langCode, fbCode, spCode, ansRaw, repRaw, itemsRaw = ''] = parts;
                langCode = 'hk';
                spCode = '92';
+               biCode = '1';
            }
            appSettings.category = normalizeCategory(COMPACT_CAT_MAP[catCode] || catCode || 'fruit');
            appSettings.language = (langCode === 'cn' || langCode === 'zh-CN' || langCode === 'cmn') ? 'zh-CN' : 'zh-HK';
@@ -1453,6 +1466,8 @@
                }
            }
 
+           appSettings.bargeIn = (biCode === '0' || biCode === 'off') ? 'off' : 'on';
+
            const a = parseInt(ansRaw, 10);
            if (!isNaN(a) && a >= 3 && a <= 60) appSettings.answerSec = a;
 
@@ -1482,7 +1497,7 @@
                isPatientMode = true;
            }
 
-           const hasCustomParams = params.has('p') || params.has('cat') || params.has('c') || params.has('o') || params.has('t') || params.has('lang') || params.has('l') || params.has('fb') || params.has('sr') || params.has('a') || params.has('r') || params.has('i');
+           const hasCustomParams = params.has('p') || params.has('cat') || params.has('c') || params.has('o') || params.has('t') || params.has('lang') || params.has('l') || params.has('fb') || params.has('sr') || params.has('bi') || params.has('a') || params.has('r') || params.has('i');
            if (!hasCustomParams) {
                if (!isPatientMode) {
                    try {
@@ -1582,6 +1597,11 @@
                }
            }
 
+           if (params.has('bi')) {
+               const biVal = params.get('bi').trim().toLowerCase();
+               appSettings.bargeIn = (biVal === '0' || biVal === 'off' || biVal === 'false') ? 'off' : 'on';
+           }
+
            if (params.has('a')) {
                const a = parseInt(params.get('a'), 10);
                if (a >= 3 && a <= 60) appSettings.answerSec = a;
@@ -1637,7 +1657,8 @@
                defaultIndices.every((v, idx) => indices[idx] === v);
            const itemsCode = isAllSelected ? 'all' : indices.join(',');
 
-           return `${base}#s=${catCode}~${cueCode}~${orderCode}~${trigCode}~${langCode}~${fbCode}~${spCode}~${appSettings.answerSec}~${appSettings.repeatSec}~${itemsCode}`;
+           const biCode = appSettings.bargeIn === 'off' ? '0' : '1';
+           return `${base}#s=${catCode}~${cueCode}~${orderCode}~${trigCode}~${langCode}~${fbCode}~${spCode}~${biCode}~${appSettings.answerSec}~${appSettings.repeatSec}~${itemsCode}`;
        }
 
        parseSettingsFromUrl();
@@ -1658,6 +1679,8 @@
        let listenStartTime = 0;
        let cueLock = false;
        let speakCancelToken = 0;
+       let currentSpokenPromptText = '';
+       let speakEndedAt = 0;
        let preferredVoice = null;
        let resultsRecord = [];
        let wakeLock = null;
@@ -1701,6 +1724,7 @@
        const selLanguage = document.getElementById('sel-language');
        const selSpeechFallback = document.getElementById('sel-speech-fallback');
        const selSpeechRate = document.getElementById('sel-speech-rate');
+       const selBargeIn = document.getElementById('sel-barge-in');
        const manualFallbackBar = document.getElementById('manual-speech-fallback-bar');
        const selAnsSec = document.getElementById('sel-ans-sec');
        const selRepSec = document.getElementById('sel-rep-sec');
@@ -2040,6 +2064,34 @@
            }
        });
 
+       function normalizeForEchoCheck(txt) {
+           return String(txt || '')
+               .toLowerCase()
+               .replace(/[\s，。！？、、「」『』（）()：:…·—-]/g, '');
+       }
+
+       function isLikelyTtsEcho(transcript, q) {
+           const normT = normalizeForEchoCheck(transcript);
+           if (!normT) return false;
+           const normPrompt = normalizeForEchoCheck(currentSpokenPromptText);
+           const sinceSpeakEnd = speakEndedAt ? (Date.now() - speakEndedAt) : 999999;
+
+           // If user's transcript matches a substantial substring of the spoken prompt and does NOT look like a standalone target word
+           const isExactTargetWord = q && q.correct_aliases.some(alias => {
+               const normA = normalizeForEchoCheck(alias);
+               return normT === normA;
+           });
+           if (isExactTargetWord) return false;
+
+           if (isSpeakingNow && normPrompt && (normPrompt.includes(normT) || normT.includes(normPrompt.slice(0, Math.min(6, normPrompt.length))))) {
+               return true;
+           }
+           if (!isSpeakingNow && sinceSpeakEnd < 900 && normPrompt && normPrompt.includes(normT) && normT.length >= 3) {
+               return true;
+           }
+           return false;
+       }
+
        function setVisualStatus(state) {
            statusBadge.style.display = 'inline-block';
            statusBadge.className = '';
@@ -2089,9 +2141,33 @@
                if(!transcript) return;
 
                const q = activeQuestions[currentQuestionIndex];
+               if (!q) return;
+
+               if (isLikelyTtsEcho(transcript, q)) return;
+
                const isMatch = q.correct_aliases.some(a => transcript.toLowerCase().includes(a.toLowerCase()));
 
-               if (isMatch || (!isSpeakingNow && isFinal)) {
+               // 搶答（Barge-in）：播音期間若長者清楚講出目標詞，即刻中斷播音並判答；
+               // 若只係非目標詞或 interim 結果，唔好打斷或誤判。
+               if (isSpeakingNow) {
+                   if (appSettings.bargeIn === 'off') return;
+                   if (isMatch && isFinal) {
+                       isWaitingForAnswer = false;
+                       clearTimeout(timer);
+                       clearTimeout(listenDelayTimer);
+                       setVisualStatus('idle');
+                       checkAnswer(transcript);
+                   }
+                   return;
+               }
+
+               if (isMatch && isFinal) {
+                   isWaitingForAnswer = false;
+                   clearTimeout(timer);
+                   clearTimeout(listenDelayTimer);
+                   setVisualStatus('idle');
+                   checkAnswer(transcript);
+               } else if (isFinal) {
                    isWaitingForAnswer = false;
                    clearTimeout(timer);
                    clearTimeout(listenDelayTimer);
@@ -2140,8 +2216,10 @@
                if(synth.speaking || synth.pending) synth.cancel();
            } catch (e) {}
 
+           currentSpokenPromptText = text || '';
+           const effectiveBargeIn = allowBargeIn && (appSettings.bargeIn !== 'off');
            isSpeakingNow = true;
-           if (!allowBargeIn) {
+           if (!effectiveBargeIn) {
                try{ recognition?.abort(); }catch(e){}
            }
            setVisualStatus('speaking');
@@ -2152,25 +2230,42 @@
                finished = true;
                clearTimeout(speakFallbackTimer);
                isSpeakingNow = false;
-               if (!allowBargeIn) setVisualStatus('idle');
+               speakEndedAt = Date.now();
+               if (!effectiveBargeIn) setVisualStatus('idle');
                if(callback) callback();
            };
 
-           speakFallbackTimer = setTimeout(done, 8500);
+           speakFallbackTimer = setTimeout(done, 11000);
 
            setTimeout(() => {
                if(finished || currentToken !== speakCancelToken) return;
+
+               const attachUtteranceHandlers = (u, onComplete) => {
+                   let settledUtterance = false;
+                   const finishUtterance = () => {
+                       if (settledUtterance) return;
+                       settledUtterance = true;
+                       clearTimeout(uttGuard);
+                       onComplete();
+                   };
+                   const estMs = Math.max(1600, (u.text || '').length * 360 + 1000);
+                   const uttGuard = setTimeout(finishUtterance, estMs);
+                   u.onend = finishUtterance;
+                   u.onerror = finishUtterance;
+               };
 
                if(currentCueType === 'phonemic' && text === ""){
                     const ch = activeQuestions[currentQuestionIndex].phonemic_cue;
                     const a = createNaturalUtterance(getPromptText("phonemic_intro"), 0.92, 1.08);
                     const b = createNaturalUtterance(ch, 0.6, 1.05);
-                    a.onend = () => {
+                    attachUtteranceHandlers(a, () => {
                         setTimeout(() => {
-                            if(!finished && currentToken === speakCancelToken) synth.speak(b);
-                        }, 220);
-                    };
-                    b.onend = done;
+                            if(!finished && currentToken === speakCancelToken) {
+                                attachUtteranceHandlers(b, done);
+                                synth.speak(b);
+                            }
+                        }, 240);
+                    });
                     synth.speak(a);
                     return;
                }
@@ -2193,14 +2288,10 @@
                    try {
                        const baseRate = appSettings.speechRate || 0.92;
                        const u = createNaturalUtterance(seg, isSingleTargetWord ? Math.min(baseRate, 0.72) : baseRate, 1.08);
-                       u.onend = () => {
+                       attachUtteranceHandlers(u, () => {
                            idx++;
                            setTimeout(speakNextSegment, 220);
-                       };
-                       u.onerror = () => {
-                           idx++;
-                           setTimeout(speakNextSegment, 180);
-                       };
+                       });
                        synth.speak(u);
                    } catch (e) {
                        idx++;
@@ -2209,7 +2300,7 @@
                }
 
                speakNextSegment();
-           }, 50);
+           }, 90);
        }
 
        function hideChoiceOptions() {
@@ -2419,16 +2510,25 @@
                if (nextCue === 'phonemic') {
                    messageElement.textContent = "";
                    beginImmediateListening();
-                   speak("", () => startAnswerTimer(appSettings.answerSec * 1000), true);
+                   speak("", () => {
+                       if (correctAnswered) return;
+                       startAnswerTimer(appSettings.answerSec * 1000);
+                   }, true);
                } else if (nextCue === 'semantic') {
                    messageElement.textContent = `💡 ${q.semantic_cue}`;
                    beginImmediateListening();
-                   speak(q.semantic_cue, () => startAnswerTimer(appSettings.answerSec * 1000), true);
+                   speak(q.semantic_cue, () => {
+                       if (correctAnswered) return;
+                       startAnswerTimer(appSettings.answerSec * 1000);
+                   }, true);
                } else if (nextCue === 'choice') {
                    const opts = getChoicePair(q);
                    messageElement.textContent = getPromptText('choice_display', { a: opts[0], b: opts[1] });
                    beginImmediateListening();
-                   speak(getPromptText('choice_prompt', { a: opts[0], b: opts[1] }), () => startAnswerTimer(appSettings.answerSec * 1000), true);
+                   speak(getPromptText('choice_prompt', { a: opts[0], b: opts[1] }), () => {
+                       if (correctAnswered) return;
+                       startAnswerTimer(appSettings.answerSec * 1000);
+                   }, true);
                }
            } else {
                currentCueType = null;
@@ -2447,7 +2547,10 @@
            messageElement.textContent = w;
            renderManualSpeechFallback();
            beginImmediateListening();
-           speak(getPromptText("repeat_prompt", { word: w }), () => startAnswerTimer(appSettings.repeatSec * 1000), true);
+           speak(getPromptText("repeat_prompt", { word: w }), () => {
+               if (correctAnswered) return;
+               startAnswerTimer(appSettings.repeatSec * 1000);
+           }, true);
        }
 
        function moveToNextQuestion(){
@@ -2533,7 +2636,10 @@
            await waitForImageDisplayed(imageElement, q.image);
 
            beginImmediateListening();
-           speak(getPromptText("ask_what_is_this"), () => startAnswerTimer(appSettings.answerSec * 1000), true);
+           speak(getPromptText("ask_what_is_this"), () => {
+               if (correctAnswered) return;
+               startAnswerTimer(appSettings.answerSec * 1000);
+           }, true);
        }
 
        /* ================= 設定組合同步與匯出病人專用連結 ================= */
@@ -2553,6 +2659,10 @@
                selLanguage.value = appSettings.language;
            }
            if (selSpeechFallback) selSpeechFallback.value = appSettings.speechFallback || 'auto';
+           if (selBargeIn) {
+               appSettings.bargeIn = appSettings.bargeIn === 'off' ? 'off' : 'on';
+               selBargeIn.value = appSettings.bargeIn;
+           }
            if (selSpeechRate) {
                const rateStr = String(appSettings.speechRate || 0.92);
                const hasOpt = Array.from(selSpeechRate.options).some(o => o.value === rateStr);
@@ -2599,6 +2709,7 @@
            }
            if (selSpeechFallback) appSettings.speechFallback = selSpeechFallback.value || 'auto';
            if (selSpeechRate) appSettings.speechRate = parseFloat(selSpeechRate.value) || 0.92;
+           if (selBargeIn) appSettings.bargeIn = selBargeIn.value === 'off' ? 'off' : 'on';
            appSettings.answerSec = parseInt(selAnsSec.value, 10) || DEFAULT_ANSWER_SEC;
            appSettings.repeatSec = parseInt(selRepSec.value, 10) || DEFAULT_REPEAT_SEC;
 
@@ -2623,7 +2734,7 @@
            updateProgress();
        });
 
-       [chkCuePhonemic, chkCueSemantic, chkCueChoice, selCueOrder, selCueTrigger, selLanguage, selSpeechFallback, selSpeechRate, selAnsSec, selRepSec].filter(Boolean).forEach(el => {
+       [chkCuePhonemic, chkCueSemantic, chkCueChoice, selCueOrder, selCueTrigger, selLanguage, selSpeechFallback, selSpeechRate, selBargeIn, selAnsSec, selRepSec].filter(Boolean).forEach(el => {
            el.addEventListener('change', readSettingsFromUI);
        });
 
@@ -2656,6 +2767,7 @@
                language: 'zh-HK',
                speechFallback: 'auto',
                speechRate: 0.92,
+               bargeIn: 'on',
                answerSec: DEFAULT_ANSWER_SEC,
                repeatSec: DEFAULT_REPEAT_SEC,
                selectedIndices: Array.from({ length: poolLen }, (_, i) => i)
