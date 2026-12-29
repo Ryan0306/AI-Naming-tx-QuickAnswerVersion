@@ -773,9 +773,8 @@
                    <div class="setting-row">
                        <label class="setting-row-label" for="sel-speech-fallback">3b. 語音辨識備用掣（所有模式適用）：</label>
                        <select id="sel-speech-fallback" class="setting-select">
-                           <option value="auto">自動（僅不支援語音裝置顯示）</option>
-                           <option value="always">全程顯示（建議 iOS／所有模式）</option>
-                           <option value="off" selected>關閉備用掣（預設唔顯示）</option>
+                           <option value="always">開啟（ 不支援語音裝置時請開始）</option>
+                           <option value="off" selected>關閉</option>
                        </select>
                    </div>
                    <div class="setting-row">
@@ -884,7 +883,7 @@
                <button type="button" id="close-guide-btn" class="btn-close-panel">✕ 關閉</button>
            </div>
            <div class="guide-notice">
-               ⚠️ 重要提示：暫時 iOS 27.3（包括 27.3.1）會有 Fix 唔到嘅瀏覽器語音辨識 Bug（Web Speech API 限制／未能穩定收音），如果用有關裝置做訓練，就記得開「語音辨識備用掣」（3b 揀「全程顯示」或「自動」）。
+               ⚠️ 重要提示：暫時 iOS 27.3（包括 27.3.1）會有 Fix 唔到嘅瀏覽器語音辨識 Bug（Web Speech API 限制／未能穩定收音），如果用有關裝置做訓練，就記得開「語音辨識備用掣」（3b 揀「全程顯示」）。
            </div>
            <div class="guide-section">
                <h3>1. 網頁簡介</h3>
@@ -904,6 +903,8 @@
            <div class="guide-section">
                <h3>3. 最新更新（v35 – v38）</h3>
                <ul>
+                   <li><strong>v40：</strong>3b 選項更新為「開啟（ 不支援語音裝置時請開始）」及「關閉」，預設關閉。</li>
+                   <li><strong>v39：</strong>3b 移除「自動」選項，只保留「全程顯示」及「關閉備用掣」。</li>
                    <li><strong>v38：</strong>右上角新增 ℹ️ 說明掣；加入 iOS 27.3 語音辨識 Bug 提醒及備用掣操作指引。</li>
                    <li><strong>v37：</strong>語音辨識備用掣預設改返唔顯示（<code>off</code>），需要時再手動開啟。</li>
                    <li><strong>v36：</strong>備用掣適用範圍擴展至所有模式（唔限於病人連結），每題及每級提示均可操作。</li>
@@ -1570,8 +1571,8 @@
            appSettings.order = orderMap[orderCode] || DEFAULT_CUE_ORDER;
            appSettings.trigger = (trigCode === 'm') ? 'manual' : 'auto';
 
-           const fbMap = { a: 'auto', y: 'always', o: 'off' };
-           appSettings.speechFallback = fbMap[fbCode] || 'auto';
+           const fbMap = { a: 'off', y: 'always', o: 'off' };
+           appSettings.speechFallback = fbMap[fbCode] || 'off';
 
            const rateMap = { '72': 0.72, '82': 0.82, '92': 0.92, '105': 1.05 };
            if (rateMap[spCode]) {
@@ -1705,7 +1706,7 @@
                } else if (fbParam === '0' || fbParam === 'off' || fbParam === 'none') {
                    appSettings.speechFallback = 'off';
                } else {
-                   appSettings.speechFallback = 'auto';
+                   appSettings.speechFallback = 'off';
                }
            }
 
@@ -2775,7 +2776,7 @@
                appSettings.language = normalizeLanguage(appSettings.language);
                selLanguage.value = appSettings.language;
            }
-           if (selSpeechFallback) selSpeechFallback.value = appSettings.speechFallback || 'auto';
+           if (selSpeechFallback) selSpeechFallback.value = (appSettings.speechFallback === 'always') ? 'always' : 'off';
            if (selBargeIn) {
                appSettings.bargeIn = appSettings.bargeIn === 'off' ? 'off' : 'on';
                selBargeIn.value = appSettings.bargeIn;
@@ -2824,7 +2825,7 @@
                appSettings.language = normalizeLanguage(selLanguage.value);
                loadBestCantoneseVoice();
            }
-           if (selSpeechFallback) appSettings.speechFallback = selSpeechFallback.value || 'auto';
+           if (selSpeechFallback) appSettings.speechFallback = (selSpeechFallback.value === 'always') ? 'always' : 'off';
            if (selSpeechRate) appSettings.speechRate = parseFloat(selSpeechRate.value) || 0.92;
            if (selBargeIn) appSettings.bargeIn = selBargeIn.value === 'off' ? 'off' : 'on';
            appSettings.answerSec = parseInt(selAnsSec.value, 10) || DEFAULT_ANSWER_SEC;
