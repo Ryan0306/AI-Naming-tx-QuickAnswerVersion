@@ -76,6 +76,15 @@
            transition: opacity 0.2s, background-color 0.2s;
            touch-action: manipulation;
        }
+       body.patient-mode #quick-guide-btn {
+           opacity: 0.35;
+           font-size: 1.15rem;
+       }
+       @media (max-width: 420px) {
+           #quick-records-btn { top: 10px; right: 4px; padding: 5px 8px; font-size: 1.3rem; }
+           #quick-guide-btn { top: 10px; right: 44px; padding: 5px 8px; font-size: 1.2rem; }
+           body.patient-mode #quick-guide-btn { font-size: 1.05rem; right: 6px; }
+       }
        #quick-guide-btn:hover {
            opacity: 1;
            background-color: rgba(0, 0, 0, 0.05);
@@ -182,7 +191,7 @@
        #item-image{
            max-width:90%;
            height:auto;
-           max-height:46vh;
+           max-height:40vh;
            border:5px solid #fff;
            box-shadow:0 4px 15px rgba(0,0,0,.1);
            border-radius:12px;
@@ -678,24 +687,25 @@
            display: none;
            flex-wrap: wrap;
            justify-content: center;
-           gap: 10px;
-           margin: 8px 0 12px 0;
+           gap: 14px;
+           margin: 8px 0 14px 0;
            width: 100%;
        }
        .fallback-action-btn {
-           background: #475569;
+           background: #64748b;
            color: #fff;
            border: none;
-           border-radius: 10px;
-           padding: 10px 18px;
+           border-radius: 12px;
+           padding: 11px 20px;
            font-size: clamp(1rem, 3.6vw, 1.15rem);
            font-weight: bold;
            cursor: pointer;
            touch-action: manipulation;
+           box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
        }
-       .fallback-action-btn:hover { background: #334155; }
-       .fallback-correct-btn { background: #16a34a; }
-       .fallback-correct-btn:hover { background: #15803d; }
+       .fallback-action-btn:hover { background: #475569; }
+       .fallback-correct-btn { background: #15803d; }
+       .fallback-correct-btn:hover { background: #166534; }
    </style>
 </head>
 <body>
@@ -901,10 +911,11 @@
                </ul>
            </div>
            <div class="guide-section">
-               <h3>3. 最新更新（v39 – v41）</h3>
+               <h3>3. 最新更新（v39 – v43）</h3>
                <ul>
+                   <li><strong>v43：</strong>優化病人模式 ℹ️ 低調顯示、窄螢幕間距、圖片高度（40vh）、備用掣色階與間距，並統一說明文字。</li>
                    <li><strong>v41：</strong>說明提示更新為「3b 揀「開啟」」。</li>
-                   <li><strong>v40：</strong>3b 選項更新為「開啟（ 不支援語音裝置時請開始）」及「關閉」，預設關閉。</li>
+                   <li><strong>v40：</strong>3b 選項更新為「開啟（不支援語音裝置時請開啟）」及「關閉」，預設關閉。</li>
                    <li><strong>v39：</strong>3b 移除「自動」選項，只保留「全程顯示」及「關閉備用掣」。</li>
                </ul>
            </div>
@@ -3398,6 +3409,7 @@
            preloadImages(appSettings.category);
 
            if (isPatientMode) {
+               document.body.classList.add('patient-mode');
                quickRecordsBtn.style.display = 'none';
                therapistPanel.style.display = 'none';
                therapistToggleBtn.style.display = 'none';
