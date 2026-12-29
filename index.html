@@ -1252,42 +1252,42 @@
            if (isMandarin) {
                switch (key) {
                    case 'ask_what_is_this':
-                       return '这是什么？';
+                       return '這是什麼？';
                    case 'phonemic_intro':
-                       return '提示一下，这个字是';
+                       return '提示一下，這個字是';
                    case 'choice_prompt':
-                       return `这是${params.a}，还是${params.b}？`;
+                       return `這是${params.a}，還是${params.b}？`;
                    case 'choice_display':
-                       return `是「${params.a}」还是「${params.b}」？`;
+                       return `是「${params.a}」還是「${params.b}」？`;
                    case 'repeat_prompt':
-                       return `这是${params.word}，你试着读一次，${params.word}`;
+                       return `這是${params.word}，你試着讀一次，${params.word}`;
                    case 'repeat_timeout':
-                       return `没关系，记住这是${params.word}，我们试试下一题`;
+                       return `沒關係，記住這是${params.word}，我們試試下一題`;
                    case 'praise_independent': {
-                       const list = ['对啦', '真棒', '答对了', '没错'];
+                       const list = ['對啦', '真棒', '答對了', '沒錯'];
                        const p = list[Math.floor(Math.random() * list.length)];
-                       return `${p}！这就是${params.word}`;
+                       return `${p}！這就是${params.word}`;
                    }
                    case 'praise_repeat': {
                        const list = [
-                           `对啦！读得很清楚，这就是${params.word}`,
-                           `真棒！跟得非常准，是${params.word}`,
-                           `没错！很标准，这就是${params.word}`
+                           `對啦！讀得很清楚，這就是${params.word}`,
+                           `真棒！跟得非常準，是${params.word}`,
+                           `沒錯！很標準，這就是${params.word}`
                        ];
                        return list[Math.floor(Math.random() * list.length)];
                    }
                    case 'loading_image':
-                       return '⏳ 加载图片中，请稍候...';
+                       return '⏳ 載入圖片中，請稍候...';
                    case 'image_error':
-                       return `⚠️ 网络较慢或找不到图片：${params.src}`;
+                       return `⚠️ 網絡較慢或找不到圖片：${params.src}`;
                    case 'complete_full_msg':
-                       return '太厉害了！满分完成练习！';
+                       return '太厲害了！滿分完成練習！';
                    case 'complete_normal_msg':
-                       return '做得非常好，完成练习啦！';
+                       return '做得非常好，完成練習啦！';
                    case 'complete_full_speech':
-                       return '太厉害了！你全部都自己答对了，满分完成这个练习！';
+                       return '太厲害了！你全部都自己答對了，滿分完成這個練習！';
                    case 'complete_normal_speech':
-                       return '做得非常好，我们已经完成这个练习啦！';
+                       return '做得非常好，我們已經完成這個練習啦！';
                    default:
                        return '';
                }
@@ -2162,12 +2162,6 @@
                }
 
                if (isMatch && isFinal) {
-                   isWaitingForAnswer = false;
-                   clearTimeout(timer);
-                   clearTimeout(listenDelayTimer);
-                   setVisualStatus('idle');
-                   checkAnswer(transcript);
-               } else if (isFinal) {
                    isWaitingForAnswer = false;
                    clearTimeout(timer);
                    clearTimeout(listenDelayTimer);
