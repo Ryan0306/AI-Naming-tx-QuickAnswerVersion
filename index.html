@@ -687,11 +687,11 @@
                        </select>
                    </div>
                    <div class="setting-row">
-                       <label class="setting-row-label" for="sel-speech-fallback">3b. 語音辨識備用掣（病人連結）：</label>
+                       <label class="setting-row-label" for="sel-speech-fallback">3b. 語音辨識備用掣（所有模式適用）：</label>
                        <select id="sel-speech-fallback" class="setting-select">
-                           <option value="auto" selected>自動（僅不支援語音裝置顯示）</option>
-                           <option value="always">強制顯示（裝置唔支援語音時用）</option>
-                           <option value="off">關閉備用掣</option>
+                           <option value="auto">自動（僅不支援語音裝置顯示）</option>
+                           <option value="always">全程顯示（建議 iOS／所有模式）</option>
+                           <option value="off" selected>關閉備用掣（預設唔顯示）</option>
                        </select>
                    </div>
                    <div class="setting-row">
@@ -1342,7 +1342,7 @@
            order: DEFAULT_CUE_ORDER,
            trigger: 'auto',
            language: 'zh-HK', // 'zh-HK' | 'zh-CN'
-           speechFallback: 'auto', // 'auto' | 'always' | 'off'
+           speechFallback: 'off', // 'auto' | 'always' | 'off'
            speechRate: 0.92,
            bargeIn: 'on', // 'on' | 'off' (搶答開關)
            answerSec: DEFAULT_ANSWER_SEC,
@@ -2490,6 +2490,7 @@
            clearTimeout(listenDelayTimer);
            isWaitingForAnswer = false;
            hideChoiceOptions();
+           renderManualSpeechFallback();
 
            if(correctAnswered) return;
            const q = activeQuestions[currentQuestionIndex];
@@ -2613,7 +2614,6 @@
            const cueSeq = getActiveCueSequence(q);
            cueButton.style.display = cueSeq.length > 0 ? 'block' : 'none';
            hideChoiceOptions();
-           renderManualSpeechFallback();
 
            if (activeQuestions[i + 1]) {
                preloadImageAsset(activeQuestions[i + 1].image, 2);
@@ -2628,6 +2628,7 @@
 
            messageElement.textContent = "";
            await waitForImageDisplayed(imageElement, q.image);
+           renderManualSpeechFallback();
 
            beginImmediateListening();
            speak(getPromptText("ask_what_is_this"), () => {
@@ -2759,7 +2760,7 @@
                order: DEFAULT_CUE_ORDER,
                trigger: 'auto',
                language: 'zh-HK',
-               speechFallback: 'auto',
+               speechFallback: 'off',
                speechRate: 0.92,
                bargeIn: 'on',
                answerSec: DEFAULT_ANSWER_SEC,
