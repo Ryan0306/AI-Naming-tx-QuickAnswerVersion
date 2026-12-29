@@ -921,8 +921,10 @@
                </ul>
            </div>
            <div class="guide-section">
-               <h3>3. 最新更新（v39 – v44）</h3>
+               <h3>3. 最新更新（v39 – v46）</h3>
                <ul>
+                   <li><strong>v46：</strong>恢復「蕉」「芒」「虎」「樽」「羹」等口語簡稱，並統一按命中所用別名顯示（如答「草莓」顯示「草莓」、答「蕉」顯示「蕉」），同時維持「渡輪」唔會誤判「郵輪」。</li>
+                   <li><strong>v45：</strong>收緊同義詞比對（移除「船」「輪船」等過寬別名，避免「郵輪」等誤判為「渡輪」），並於總結顯示實際聽出嘅詞彙。</li>
                    <li><strong>v44：</strong>加入柔和暖底漸變及按六大類別切換極淡背景色調，並於答啱／跟讀答啱時加入短暫微光回饋。</li>
                    <li><strong>v43：</strong>優化病人模式 ℹ️ 低調顯示、窄螢幕間距、圖片高度（40vh）、備用掣色階與間距，並統一說明文字。</li>
                    <li><strong>v41：</strong>說明提示更新為「3b 揀「開啟」」。</li>
@@ -1182,7 +1184,7 @@
                        phonemic_cue: "紙",
                        semantic_cue: "呢樣日常用品質地柔軟，食飯、抹汗或者抹鼻涕嗰陣成日用到",
                        choice_distractors: ["毛巾", "口罩"],
-                       correct_aliases: ["紙巾", "面紙", "餐巾紙", "廁紙"]
+                       correct_aliases: ["紙巾", "面紙", "餐巾紙"]
                    },
                    {
                        word: "牙刷",
@@ -1283,7 +1285,7 @@
                        phonemic_cue: "渡",
                        semantic_cue: "呢種水上交通工具行駛喺海面或者海峽，載人過海或者去離島",
                        choice_distractors: ["飛機", "單車"],
-                       correct_aliases: ["渡輪", "渡海小輪", "船", "輪船"]
+                       correct_aliases: ["渡輪", "渡海小輪"]
                    },
                    {
                        word: "飛機",
@@ -2543,7 +2545,7 @@
                 hideChoiceOptions();
                 hideManualSpeechFallback();
 
-                const spokenWord = (q.word === "士多啤梨" && matchedAlias === "草莓") ? "草莓" : q.word;
+                const spokenWord = (matchedAlias && matchedAlias !== q.word) ? matchedAlias : q.word;
 
                 if (isRepeatStage) {
                     recordResult(q, 'repeat_success', spokenWord, usedCueTypes);
