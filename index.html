@@ -13,9 +13,16 @@
            justify-content:space-between;
            min-height:100vh;
            margin:0;
-           background:#f4f4f9;
+           background:linear-gradient(180deg, #faf7f2 0%, #f1f5f9 100%);
            color:#333;
+           transition: background 0.45s ease;
        }
+       body.cat-fruit { background:linear-gradient(180deg, #fef9ec 0%, #f3f7f0 100%); }
+       body.cat-vegetable { background:linear-gradient(180deg, #f3faf4 0%, #eef5f2 100%); }
+       body.cat-animal { background:linear-gradient(180deg, #f2f8ff 0%, #f5f3ff 100%); }
+       body.cat-appliance { background:linear-gradient(180deg, #f4f6fa 0%, #e9eef5 100%); }
+       body.cat-daily { background:linear-gradient(180deg, #fbf7f3 0%, #f2eee9 100%); }
+       body.cat-transport { background:linear-gradient(180deg, #f0f9ff 0%, #eef2ff 100%); }
        /* 滿分煙花畫布（不阻擋點擊操作） */
        #fireworks-canvas {
            position: fixed;
@@ -202,6 +209,9 @@
        #item-image.listening-highlight {
            border-color: #28a745;
            box-shadow: 0 0 20px rgba(40, 167, 69, 0.35);
+       }
+       body.praise-glow {
+           box-shadow: inset 0 0 0 8px rgba(34, 197, 94, 0.16);
        }
 
        #message{
@@ -911,8 +921,9 @@
                </ul>
            </div>
            <div class="guide-section">
-               <h3>3. 最新更新（v39 – v43）</h3>
+               <h3>3. 最新更新（v39 – v44）</h3>
                <ul>
+                   <li><strong>v44：</strong>加入柔和暖底漸變及按六大類別切換極淡背景色調，並於答啱／跟讀答啱時加入短暫微光回饋。</li>
                    <li><strong>v43：</strong>優化病人模式 ℹ️ 低調顯示、窄螢幕間距、圖片高度（40vh）、備用掣色階與間距，並統一說明文字。</li>
                    <li><strong>v41：</strong>說明提示更新為「3b 揀「開啟」」。</li>
                    <li><strong>v40：</strong>3b 選項更新為「開啟（不支援語音裝置時請開啟）」及「關閉」，預設關閉。</li>
@@ -1511,11 +1522,14 @@
        }
 
        function syncCategoryHeader() {
-           const bank = getCategoryBank(appSettings.category);
+           const catKey = normalizeCategory(appSettings.category);
+           const bank = getCategoryBank(catKey);
            const titleText = `命名練習：${bank.label}`;
            document.title = titleText;
            const h1El = document.getElementById('page-title');
            if (h1El) h1El.textContent = titleText;
+           document.body.classList.remove('cat-fruit', 'cat-vegetable', 'cat-animal', 'cat-appliance', 'cat-daily', 'cat-transport');
+           document.body.classList.add('cat-' + catKey);
        }
 
        const COMPACT_CAT_MAP = {
@@ -2588,12 +2602,18 @@
            }
        }
 
+       function triggerPraiseGlow() {
+           document.body.classList.add('praise-glow');
+           setTimeout(() => document.body.classList.remove('praise-glow'), 1100);
+       }
+
        function handleCorrectAnswer(w){
            currentCueLevel = 0;
            currentCueType = null;
            isRepeatStage = false;
            hideChoiceOptions();
            messageElement.textContent = w;
+           triggerPraiseGlow();
            speak(getPromptText("praise_independent", { word: w }), () => setTimeout(moveToNextQuestion, 900), false);
        }
 
@@ -2603,6 +2623,7 @@
            isRepeatStage = false;
            hideChoiceOptions();
            messageElement.textContent = w;
+           triggerPraiseGlow();
            speak(getPromptText("praise_repeat", { word: w }), () => setTimeout(moveToNextQuestion, 900), false);
        }
 
