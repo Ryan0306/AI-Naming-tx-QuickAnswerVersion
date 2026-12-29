@@ -60,6 +60,89 @@
            background-color: rgba(0, 0, 0, 0.05);
            color: #555;
        }
+       /* 右上角說明按鈕（緊貼設定按鈕旁邊） */
+       #quick-guide-btn {
+           position: absolute;
+           top: 14px;
+           right: 54px;
+           background: transparent;
+           color: #999;
+           border: none;
+           font-size: 1.35rem;
+           padding: 6px 10px;
+           border-radius: 8px;
+           cursor: pointer;
+           opacity: 0.6;
+           transition: opacity 0.2s, background-color 0.2s;
+           touch-action: manipulation;
+       }
+       #quick-guide-btn:hover {
+           opacity: 1;
+           background-color: rgba(0, 0, 0, 0.05);
+           color: #555;
+       }
+       /* 說明頁彈窗 */
+       #guide-modal {
+           display: none;
+           position: fixed;
+           inset: 0;
+           background: rgba(15, 23, 42, 0.55);
+           z-index: 1200;
+           padding: 18px;
+           overflow-y: auto;
+           box-sizing: border-box;
+       }
+       .guide-card {
+           width: 100%;
+           max-width: 720px;
+           margin: 24px auto;
+           background: #fff;
+           border-radius: 16px;
+           padding: 22px 20px;
+           box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+           text-align: left;
+           box-sizing: border-box;
+           line-height: 1.6;
+       }
+       .guide-header {
+           display: flex;
+           justify-content: space-between;
+           align-items: center;
+           gap: 10px;
+           border-bottom: 2px solid #eef2ff;
+           padding-bottom: 12px;
+           margin-bottom: 14px;
+       }
+       .guide-header h2 {
+           margin: 0;
+           font-size: 1.28rem;
+           color: #1e3a8a;
+       }
+       .guide-notice {
+           background: #fff7ed;
+           border: 1.5px solid #fdba74;
+           border-left: 5px solid #ea580c;
+           border-radius: 10px;
+           padding: 12px 14px;
+           color: #9a3412;
+           font-weight: 600;
+           margin-bottom: 14px;
+       }
+       .guide-section {
+           margin-bottom: 14px;
+       }
+       .guide-section h3 {
+           margin: 0 0 6px 0;
+           font-size: 1.05rem;
+           color: #334155;
+       }
+       .guide-section ul {
+           margin: 0;
+           padding-left: 20px;
+       }
+       .guide-section li {
+           margin-bottom: 5px;
+       }
 
        h1{margin-bottom:12px;font-size:2em;}
 
@@ -621,6 +704,7 @@
    <div class="container">
        <!-- 主頁低調設定按鈕：點擊可調整設定組合及查看訓練紀錄（病人專用連結會自動隱藏） -->
        <button id="quick-records-btn" title="練習設定與訓練記錄" aria-label="練習設定與訓練記錄">⚙️</button>
+       <button id="quick-guide-btn" title="使用說明與更新" aria-label="使用說明與更新">ℹ️</button>
 
        <h1 id="page-title">命名練習：水果</h1>
        <div id="status-badge" class="status-idle">準備中...</div>
@@ -791,6 +875,41 @@
            <button id="review-wrong-button" class="btn-base">🔄 重溫做錯嘅題目</button>
            <button id="start-button" class="btn-base">開始練習</button>
            <button id="therapist-toggle-btn" class="btn-base">📋 治療師記錄與設定</button>
+       </div>
+   </div>
+   <div id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+       <div class="guide-card">
+           <div class="guide-header">
+               <h2 id="guide-modal-title">📖 命名練習說明、治療師指引與最新更新</h2>
+               <button type="button" id="close-guide-btn" class="btn-close-panel">✕ 關閉</button>
+           </div>
+           <div class="guide-notice">
+               ⚠️ 重要提示：暫時 iOS 27.3（包括 27.3.1）會有 Fix 唔到嘅瀏覽器語音辨識 Bug（Web Speech API 限制／未能穩定收音），如果用有關裝置做訓練，就記得開「語音辨識備用掣」（3b 揀「全程顯示」或「自動」）。
+           </div>
+           <div class="guide-section">
+               <h3>1. 網頁簡介</h3>
+               <ul>
+                   <li>專為言語治療命名訓練而設嘅互動網頁，涵蓋水果、蔬菜、動物、電器、日常用品及交通工具六大類別。</li>
+                   <li>支援廣東話及普通話語音朗讀與辨識、多級提示（語意、選擇、單字）、跟讀階段及本機訓練紀錄。</li>
+               </ul>
+           </div>
+           <div class="guide-section">
+               <h3>2. 治療師點樣用</h3>
+               <ul>
+                   <li>按右上角 ⚙️ 開啟設定面板，揀選類別、提示組合、次序、作答／跟讀時間及指定題目。</li>
+                   <li>可按「▶ 套用設定並開始練習」即場訓練，或按「🔗 複製病人專用連結」產生專屬連結畀病人／家屬使用。</li>
+                   <li>完成後可填寫備註、儲存本機記錄或一鍵複製報告；有錯題時亦可一鍵匯出「今次錯題」病人連結。</li>
+               </ul>
+           </div>
+           <div class="guide-section">
+               <h3>3. 最新更新（v35 – v38）</h3>
+               <ul>
+                   <li><strong>v38：</strong>右上角新增 ℹ️ 說明掣；加入 iOS 27.3 語音辨識 Bug 提醒及備用掣操作指引。</li>
+                   <li><strong>v37：</strong>語音辨識備用掣預設改返唔顯示（<code>off</code>），需要時再手動開啟。</li>
+                   <li><strong>v36：</strong>備用掣適用範圍擴展至所有模式（唔限於病人連結），每題及每級提示均可操作。</li>
+                   <li><strong>v35：</strong>完善繁體介面、設定組合與連結匯出穩定度。</li>
+               </ul>
+           </div>
        </div>
    </div>
    <div class="progress-bar-container">
@@ -1696,6 +1815,9 @@
        const startButton = document.getElementById('start-button');
        const reviewWrongButton = document.getElementById('review-wrong-button');
        const quickRecordsBtn = document.getElementById('quick-records-btn');
+       const quickGuideBtn = document.getElementById('quick-guide-btn');
+       const guideModal = document.getElementById('guide-modal');
+       const closeGuideBtn = document.getElementById('close-guide-btn');
        const therapistToggleBtn = document.getElementById('therapist-toggle-btn');
        const closeTherapistBtn = document.getElementById('close-therapist-btn');
        const therapistPanel = document.getElementById('therapist-panel');
@@ -3005,6 +3127,20 @@
            renderHistoryList();
            therapistPanel.style.display = 'block';
            therapistPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+       }
+
+       if (quickGuideBtn && guideModal) {
+           quickGuideBtn.addEventListener('click', () => {
+               guideModal.style.display = 'block';
+           });
+       }
+       if (closeGuideBtn && guideModal) {
+           closeGuideBtn.addEventListener('click', () => {
+               guideModal.style.display = 'none';
+           });
+           guideModal.addEventListener('click', (e) => {
+               if (e.target === guideModal) guideModal.style.display = 'none';
+           });
        }
 
        quickRecordsBtn.addEventListener('click', () => {
